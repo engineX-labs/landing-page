@@ -10,7 +10,7 @@ const talkUrl = buildWhatsappUrl(whatsapp.number, whatsappGreeting);
 const ctaRest = ctaLabel.slice(ctaShortLabel.length);
 ---
 
-<div class="se-nav-wrap">
+<header class="se-nav-wrap">
   <div class="se-nav">
     <a href="#inicio" class="-m-2 rounded-md p-2" aria-label="Social Engine, ir al inicio">
       <SocialEngineLogo />
@@ -23,11 +23,11 @@ const ctaRest = ctaLabel.slice(ctaShortLabel.length);
         rel="noopener noreferrer"
         class="lq lq-pill lq-press se-nav-whatsapp"
       >
-        Hablar por WhatsApp
+        Hablar por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span>
       </Button>
       <Button variant="primary" href={appUrl} class="se-metal lq-press" aria-label={ctaLabel}>
         {ctaShortLabel}<span class="se-cta-rest">{ctaRest}</span>
       </Button>
     </div>
   </div>
-</div>
+</header>

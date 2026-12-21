@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CAPTURED_SCENES, scenes } from "../../src/lib/social-engine-content";
+import { renderedContrast } from "./helpers";
 
 const sceneIds = scenes.map((scene) => `escena-${scene.key}`);
 
@@ -50,6 +51,33 @@ test.describe("escenas del producto", () => {
       }
     });
   }
+
+  test("en el celular el texto de cada escena se lee sobre su panel de vidrio (≥ 4,5:1)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    for (const scene of scenes) {
+      const text = `#escena-${scene.key} .se-scene-text`;
+      await page.locator(text).evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(400);
+      expect(await renderedContrast(page, text), scene.key).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test("en tableta va la captura de escritorio y no ocupa más de una pantalla", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/");
+    const img = page.locator("#escena-calendario img");
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+      .toContain("escritorio-calendario");
+    const box = await img.boundingBox();
+    expect(box?.height).toBeLessThan(600);
+  });
 
   test("en el celular cada escena muestra su título, su texto y lo que te ahorrás", async ({
     page,

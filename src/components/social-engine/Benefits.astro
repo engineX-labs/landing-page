@@ -50,21 +50,39 @@ const icons = { time: Clock, order: Layers, process: Route };
       background: var(--se-gradient);
     }
   }
+  /* En celular el ícono va al costado del título y el texto debajo de él. */
   .se-benefit {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-8) var(--space-6);
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+    padding: 20px var(--space-4);
+  }
+  .se-benefit > p {
+    grid-column: 2;
   }
   .se-benefit-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     color: var(--accent-ink);
     background: var(--accent-soft);
     border-radius: var(--radius-lg);
+  }
+  @media (min-width: 840px) {
+    .se-benefit {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-8) var(--space-6);
+    }
+    .se-benefit-icon {
+      width: 48px;
+      height: 48px;
+    }
   }
 </style>

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { E2E_APP_URL } from "../../playwright.config";
+import { renderedContrast } from "./helpers";
 
 const whatsappButton = (page: Page) =>
   page.locator(".se-nav").getByRole("link", { name: "Hablar por WhatsApp" });
@@ -81,6 +82,23 @@ test.describe("vidrio y metal", () => {
     );
     expect(glass).toBeGreaterThan(0);
     expect(glass).toBeLessThanOrEqual(8);
+  });
+
+  test("las etiquetas de la barra de secciones se leen pase lo que pase por detrás (≥ 4,5:1)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    // Lo más claro que pasa por detrás: blanco, el naranja de los botones y el beige de las fotos.
+    for (const color of ["#ffffff", "#ff5b2e", "#c8b4a0"]) {
+      await page.evaluate((color) => {
+        const behind = document.getElementById("detras") ?? document.createElement("div");
+        behind.id = "detras";
+        behind.style.cssText = `position:fixed;inset:auto 0 0;height:180px;z-index:54;background:${color}`;
+        document.body.append(behind);
+      }, color);
+      expect(await renderedContrast(page, ".se-dock-label")).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   test("el anuncio lleva a la app", async ({ page }) => {

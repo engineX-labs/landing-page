@@ -1,6 +1,6 @@
 ---
-// Captura real de la app para una escena: la de escritorio desde 960 px y la de celular debajo, en
-// WebP con srcset. Los JPG salen de `npm run capturas` (ver README); si falta uno, el build falla.
+// Captura real de la app para una escena: la de escritorio desde 640 px (en tableta la de celular
+// ocuparía más de una pantalla) y la de celular debajo, en WebP con srcset. Los JPG salen de `npm run capturas` (ver README); si falta uno, el build falla.
 import { getImage } from "astro:assets";
 import type { SceneKey } from "../../lib/social-engine-content";
 
@@ -37,10 +37,10 @@ const [desktopSet, phoneSet, phoneImg] = await Promise.all([
 <div class="se-capture">
   <picture>
     <source
-      media="(min-width: 960px)"
+      media="(min-width: 640px)"
       type="image/webp"
       srcset={desktopSet.srcSet.attribute}
-      sizes="(min-width: 1280px) 720px, 60vw"
+      sizes="(min-width: 1280px) 720px, (min-width: 960px) 60vw, calc(100vw - 64px)"
       width={desktop.width}
       height={desktop.height}
     />

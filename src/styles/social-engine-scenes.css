@@ -38,11 +38,12 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
+/* Sobre vidrio, en tinta: el gris no llega a 4,5:1 donde cae el brillo del panel. */
 .se-scene-text {
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 .se-saves-line {
   display: flex;

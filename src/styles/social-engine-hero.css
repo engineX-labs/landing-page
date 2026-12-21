@@ -184,7 +184,14 @@ html:not(.js) .se-caret {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(#000 60%, transparent);
+}
+/* Fundido hacia el fondo, encima de las manchas. No va con mask-image: una máscara sobre capas que se
+   mueven obliga a recomponer toda la superficie del hero en cada cuadro (en una GPU floja, 30 fps). */
+.se-aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, var(--surface));
 }
 .se-aurora span {
   position: absolute;

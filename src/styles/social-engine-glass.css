@@ -108,9 +108,14 @@
   --lq-blur: 24px;
   border-radius: 28px;
 }
+/* Barra estructural: material más pesado (Carbón debajo del brillo) para que sus etiquetas se lean
+   aunque pase una foto clara o un botón naranja por detrás. */
 .lq-bar {
   --lq-blur: 22px;
   --lq-sat: 170%;
+  background:
+    linear-gradient(158deg, var(--lq-fill-a), var(--lq-fill-b)),
+    color-mix(in srgb, var(--surface) 76%, transparent);
 }
 /* Vidrio sin desenfoque: sobre Carbón liso el blur no se ve y cuesta; el material queda igual. */
 .lq-flat {

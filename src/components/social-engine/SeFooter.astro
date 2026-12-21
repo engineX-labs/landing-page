@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
         whatsappLines.map((line) => (
           <a href={line.url} class="footer-link small" target="_blank" rel="noopener">
             WhatsApp {line.display}
+            <span class="sr-only"> (se abre en otra pestaña)</span>
           </a>
         ))
       }

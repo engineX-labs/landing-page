@@ -169,7 +169,27 @@ function setupDock() {
   }
 }
 
+/** Encabezado: el fundido de fondo aparece cuando hay contenido pasando por debajo. */
+function setupHeader() {
+  const header = document.querySelector<HTMLElement>(".se-nav-wrap");
+  if (!header) return;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    header.toggleAttribute("data-scrolled", window.scrollY > 8);
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  update();
+}
+
 setupReveal();
+setupHeader();
 setupDock();
 setupPause();
 setupTypewriters();

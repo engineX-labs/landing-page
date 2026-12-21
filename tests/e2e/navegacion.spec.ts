@@ -37,6 +37,17 @@ test.describe("barra de secciones en escritorio", () => {
     expect(await outlineOf(page)).toEqual({ style: "solid", width: "2px", offset: "2px" });
   });
 
+  test("el encabezado es transparente arriba y se separa del contenido al scrollear", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const fade = () =>
+      page.locator(".se-nav-wrap").evaluate((el) => getComputedStyle(el, "::before").opacity);
+    await expect.poll(fade).toBe("0");
+    await page.mouse.wheel(0, 900);
+    await expect.poll(fade).toBe("1");
+  });
+
   test("a 1280 px no se pega a la lista de escenas", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/");
@@ -73,5 +84,83 @@ test.describe("barra de secciones en el celular", () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("foco y landmarks", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  // Espera a que termine el scroll suave y devuelve dónde quedó el elemento con foco.
+  async function focusedBox(page: import("@playwright/test").Page) {
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const y = await page.evaluate(() => window.scrollY);
+        const still = y === last;
+        last = y;
+        return still;
+      })
+      .toBe(true);
+    return page.evaluate(() => {
+      const r = document.activeElement?.getBoundingClientRect();
+      return { top: r?.top ?? 0, bottom: r?.bottom ?? 0 };
+    });
+  }
+
+  // Tabula (como una persona, no con focus(), que centra) hasta llegar al elemento.
+  async function tabTo(page: import("@playwright/test").Page, selector: string, key: string) {
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press(key);
+      await focusedBox(page);
+      if (await page.evaluate((sel) => document.activeElement?.matches(sel), selector)) return;
+    }
+    throw new Error(`No se llegó con ${key} a ${selector}`);
+  }
+
+  test("al tabular hacia abajo, el foco no queda debajo de la barra de secciones", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await tabTo(page, "#preguntas details:nth-of-type(1) summary", "Tab");
+    const focused = await focusedBox(page);
+    const dock = await page.getByRole("navigation", { name: "Secciones" }).boundingBox();
+    expect(focused.bottom).toBeLessThanOrEqual(dock?.y ?? 0);
+  });
+
+  test("al volver con Shift+Tab, el foco no queda debajo del encabezado", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("footer a").last().focus();
+    await focusedBox(page);
+    await tabTo(page, "#preguntas details:nth-of-type(6) summary", "Shift+Tab");
+    const focused = await focusedBox(page);
+    const header = await page.locator(".se-nav-wrap").boundingBox();
+    expect(focused.top).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+  });
+
+  test("todo link que abre otra pestaña lo avisa", async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const links = page.locator('a[target="_blank"]').filter({ visible: true });
+      expect(await links.count()).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        await expect(link).toHaveAccessibleName(/\(se abre en otra pestaña\)$/);
+      }
+    }
+  });
+
+  test("todo el contenido está dentro de un landmark", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("banner")).toContainText("Hablar por WhatsApp");
+    await expect(page.getByRole("complementary", { name: "Novedades" })).toBeVisible();
+    const loose = await page.evaluate(() =>
+      [...document.body.children]
+        .filter((el) => !["SCRIPT", "STYLE", "TEMPLATE"].includes(el.tagName))
+        .filter((el) => !el.matches(".skip-link") && getComputedStyle(el).display !== "none")
+        .filter((el) => !["HEADER", "MAIN", "FOOTER", "NAV", "ASIDE"].includes(el.tagName))
+        .filter((el) => !el.getAttribute("role"))
+        .map((el) => el.outerHTML.slice(0, 80)),
+    );
+    expect(loose).toEqual([]);
   });
 });

@@ -25,9 +25,15 @@
 body {
   padding-bottom: var(--se-dock-space);
 }
-/* Las anclas no quedan tapadas por el encabezado fijo. */
+/* Ni las anclas ni el foco quedan tapados por el encabezado o la barra de secciones fijos.
+   scroll-padding vale para los dos (al tabular el navegador lleva el foco al borde); scroll-margin solo
+   para las anclas, y se sumaría: por eso va en 0. */
+html {
+  scroll-padding-top: calc(var(--se-header-h) + 16px);
+  scroll-padding-bottom: calc(var(--se-dock-space) + 8px);
+}
 [id] {
-  scroll-margin-top: calc(var(--se-header-h) + 16px);
+  scroll-margin-top: 0;
 }
 
 .ex-btn {
@@ -76,7 +82,7 @@ body {
 }
 .se-section {
   position: relative;
-  padding-block: clamp(64px, 9vw, 112px);
+  padding-block: clamp(40px, 8vw, 112px);
 }
 .se-head {
   display: flex;
@@ -137,13 +143,19 @@ body {
   z-index: 50;
   padding: 12px var(--space-4);
 }
+/* Fundido de borde: sólido detrás del encabezado y 24px de transición. Arriba de todo no hay nada
+   debajo que tapar y se ve la aurora; aparece al scrollear (data-scrolled lo pone el script). */
 .se-nav-wrap::before {
   content: "";
   position: absolute;
   inset: 0 0 -24px;
   z-index: -1;
-  background: linear-gradient(var(--surface) 40%, transparent);
+  background: linear-gradient(var(--surface) calc(100% - 24px), transparent);
   pointer-events: none;
+  transition: opacity 200ms var(--se-ease-out);
+}
+html.js .se-nav-wrap:not([data-scrolled])::before {
+  opacity: 0;
 }
 .se-nav {
   display: flex;
