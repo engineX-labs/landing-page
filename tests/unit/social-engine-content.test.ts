@@ -1,20 +1,38 @@
 import { describe, expect, it } from "vitest";
 import {
   benefits,
+  demoQuestions,
   faqs,
+  heroQuestions,
   heroTitleText,
   howItWorks,
   modules,
   networks,
   pageDescription,
+  scenes,
   trial,
 } from "../../src/lib/social-engine-content";
 
 describe("contenido de Social Engine", () => {
   it("el título para lectores de pantalla lista los cuatro verbos, solo el primero con mayúscula", () => {
-    expect(heroTitleText).toBe(
-      "Entendé, compará, decidí y mejorá lo que funciona en tus redes sin descifrar métricas",
-    );
+    expect(heroTitleText).toBe("Entendé, compará, decidí y mejorá lo que funciona en tus redes");
+  });
+
+  it("los chips del hero llevan cada uno a una escena del producto", () => {
+    const keys = scenes.map((scene) => `#escena-${scene.key}`);
+    expect(heroQuestions).toHaveLength(4);
+    for (const chip of heroQuestions) expect(keys).toContain(chip.href);
+    expect(heroQuestions.map((chip) => chip.href)).toEqual([
+      "#escena-detalle",
+      "#escena-fidel",
+      "#escena-ideas",
+      "#escena-programar",
+    ]);
+  });
+
+  it("el chat de demostración arranca con la primera pregunta del diseño", () => {
+    expect(demoQuestions[0]).toBe("¿Qué día me conviene publicar?");
+    expect(demoQuestions).toHaveLength(3);
   });
 
   it("describe el MVP: cuatro módulos con claves únicas, cuatro pasos y solo Instagram y Facebook", () => {

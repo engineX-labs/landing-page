@@ -1,51 +1,46 @@
 ---
-import CircleCheck from "@lucide/astro/icons/circle-check";
-import MessageSquare from "@lucide/astro/icons/message-square";
 import {
-  heroEyebrow,
   heroLead,
+  heroQuestions,
   heroRest,
   heroTitleText,
   heroVerbs,
 } from "../../lib/social-engine-content";
-import Button from "../Button.astro";
-import MockReport from "./mocks/MockReport.astro";
-import WaitlistForm from "./WaitlistForm.astro";
+import DemoComposer from "./DemoComposer.astro";
 ---
 
 <section id="inicio" class="se-hero" aria-labelledby="hero-title" data-pausable>
-  <!-- Fondo aurora: decorativo, se pausa fuera de pantalla y queda quieto con movimiento reducido. -->
-  <div class="se-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <!-- Fondo aurora y destello: decorativos, se pausan fuera de pantalla y quedan quietos con movimiento reducido. -->
+  <div class="se-aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="se-flare" aria-hidden="true"></div>
 
-  <div class="container-x">
-    <div class="se-hero-copy">
-      <p class="se-eyebrow">{heroEyebrow}</p>
-      <h1 id="hero-title" class="se-h1">
-        <span class="sr-only">{heroTitleText}</span>
-        <span aria-hidden="true">
-          <span class="se-rotator">
-            {heroVerbs.map((verb, i) => <span class="se-grad" style={`--i: ${i}`}>{verb}</span>)}
-          </span>
-          {heroRest}
+  <div class="container-x se-hero-copy">
+    <h1 id="hero-title" class="se-h1 se-hero-title">
+      <span class="sr-only">{heroTitleText}</span>
+      <span class="se-hero-lines" aria-hidden="true">
+        <!-- Los verbos invisibles reservan el ancho del más largo: la línea no salta mientras se escribe. -->
+        <span class="se-type">
+          {heroVerbs.map((verb) => <span class="se-type-sizer">{verb}</span>)}
+          <span class="se-type-live"
+            ><span class="se-type-text se-grad">{heroVerbs[0]}</span><span class="se-caret"
+            ></span></span
+          >
         </span>
-      </h1>
-      <p class="se-lead">{heroLead}</p>
-      <WaitlistForm source="hero" />
-      <Button variant="ghost" href="#producto">Ver cómo funciona</Button>
-    </div>
-
-    <div class="se-hero-stage">
-      <div class="se-frame">
-        <MockReport />
-      </div>
-      <div class="se-card se-float se-float-a" aria-hidden="true">
-        <MessageSquare size={20} class="text-accent-ink" />
-        <span><b>Preguntale a tus métricas</b><br />“¿Qué día me conviene publicar?”</span>
-      </div>
-      <div class="se-card se-float se-float-b" aria-hidden="true">
-        <CircleCheck size={20} class="text-success" />
-        <span><b>Informe listo</b><br />llega cada semana</span>
-      </div>
-    </div>
+        <span class="se-hero-rest">{heroRest}</span>
+      </span>
+    </h1>
+    <p class="se-lead">{heroLead}</p>
+    <ul class="se-chips">
+      {
+        heroQuestions.map((chip) => (
+          <li>
+            <a class="lq lq-chip lq-press" href={chip.href}>
+              {chip.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <DemoComposer />
   </div>
 </section>

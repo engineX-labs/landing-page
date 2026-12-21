@@ -1,5 +1,15 @@
 // Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y fetch.
+
+import { demoQuestions, heroVerbs } from "../lib/social-engine-content";
 import { connectorOffset, nextTabIndex } from "../lib/social-engine-ui";
+import {
+  DEMO_TIMING,
+  HERO_TIMING,
+  initialTypewriterState,
+  type TypewriterTiming,
+  typewriterStep,
+  typewriterText,
+} from "../lib/typewriter";
 import { validateWaitlistEmail, type WaitlistResponseBody } from "../lib/waitlist";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,6 +41,35 @@ function setupPause() {
     for (const entry of entries) entry.target.classList.toggle("is-paused", !entry.isIntersecting);
   });
   for (const el of document.querySelectorAll("[data-pausable]")) observer.observe(el);
+}
+
+/**
+ * Escribe, sostiene y borra las palabras en `el`, letra por letra. Mientras su sección está fuera de
+ * pantalla (`is-paused`) espera sin avanzar. Con movimiento reducido no arranca: queda la primera.
+ */
+function startTypewriter(el: HTMLElement, words: readonly string[], timing: TypewriterTiming) {
+  if (reducedMotion || words.length === 0) return;
+  const section = el.closest("[data-pausable]");
+  let state = initialTypewriterState(words);
+  const tick = () => {
+    if (section?.classList.contains("is-paused")) {
+      window.setTimeout(tick, 500);
+      return;
+    }
+    const step = typewriterStep(state, words, timing);
+    state = step.state;
+    el.textContent = typewriterText(state, words);
+    el.parentElement?.setAttribute("data-phase", state.phase);
+    window.setTimeout(tick, step.delay);
+  };
+  window.setTimeout(tick, timing.holdMs);
+}
+
+function setupTypewriters() {
+  const verb = document.querySelector<HTMLElement>(".se-type-text");
+  const demo = document.querySelector<HTMLElement>(".se-demo-text");
+  if (verb) startTypewriter(verb, heroVerbs, HERO_TIMING);
+  if (demo) startTypewriter(demo, demoQuestions, DEMO_TIMING);
 }
 
 /** La línea de degradé se dibuja a medida que se baja de la portada a los módulos. */
@@ -186,6 +225,7 @@ function setupDock() {
 setupReveal();
 setupDock();
 setupPause();
+setupTypewriters();
 setupConnector();
 setupModules();
 setupWaitlist();

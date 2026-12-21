@@ -27,12 +27,10 @@ export const sectionLinks: readonly { href: string; label: string }[] = [
 export const announcement = "Social Engine está en beta privada";
 export const announcementLink = "Probalo";
 
-export const heroEyebrow = "Métricas de Instagram y Facebook, sin vueltas";
-
-/** Los verbos que rotan en el título; el primero es el que se ve con movimiento reducido. */
+/** Los verbos que se escriben en el título; el primero es el que queda fijo con movimiento reducido. */
 export const heroVerbs = ["Entendé", "Compará", "Decidí", "Mejorá"] as const;
 
-export const heroRest = "lo que funciona en tus redes sin descifrar métricas";
+export const heroRest = "lo que funciona en tus redes";
 
 /** Texto fijo del título para lectores de pantalla y buscadores. */
 export const heroTitleText = `${heroVerbs[0]}, ${heroVerbs
@@ -41,7 +39,24 @@ export const heroTitleText = `${heroVerbs[0]}, ${heroVerbs
   .join(", ")} y ${heroVerbs.at(-1)?.toLowerCase()} ${heroRest}`;
 
 export const heroLead =
-  "Conectás tu Instagram y tu Facebook y cada semana recibís un informe claro: qué publicaciones funcionaron, cuál no y qué hacer la próxima. Además, le preguntás a tus métricas y te damos 3 ideas de posteo.";
+  "Conectás Instagram y TikTok y en un solo lugar ves qué funcionó, le preguntás a Fidel qué repetir y programás lo que sigue. Sin descifrar métricas.";
+
+/** Los chips del hero: cada uno lleva a su escena del producto (`#escena-<clave>`). */
+export const heroQuestions: readonly { label: string; href: `#escena-${SceneKey}` }[] = [
+  { label: "Qué funcionó este mes", href: "#escena-detalle" },
+  { label: "Mejor hora para publicar", href: "#escena-fidel" },
+  { label: "Ideas para esta semana", href: "#escena-ideas" },
+  { label: "Programar en Instagram y TikTok", href: "#escena-programar" },
+];
+
+/** El chat de demostración del hero (decorativo): la primera queda fija sin JavaScript. */
+export const demoQuestions = [
+  "¿Qué día me conviene publicar?",
+  "¿Qué reel funcionó mejor este mes?",
+  "¿Me va mejor en Instagram o en TikTok?",
+] as const;
+
+export const demoCaption = "Ejemplos de lo que le podés preguntar a tus métricas";
 
 export const whatsappGreeting = "Hola engineX, quiero saber más sobre Social Engine.";
 

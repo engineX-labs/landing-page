@@ -8,7 +8,7 @@ test.describe("accesibilidad y SEO", () => {
     await page.getByRole("tab").first().focus();
     await page.keyboard.press("Tab");
     expect(await outlineOf(page)).toEqual({ style: "solid", width: "2px", offset: "2px" });
-    await page.locator('form[data-waitlist="hero"] button').focus();
+    await page.locator(".se-hero a.lq-chip").first().focus();
     expect(await outlineOf(page)).toEqual({ style: "solid", width: "2px", offset: "2px" });
   });
 

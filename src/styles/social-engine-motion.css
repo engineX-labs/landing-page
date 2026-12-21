@@ -56,25 +56,9 @@ html.js .se-stagger.in > * {
   transition-delay: 320ms;
 }
 
-@keyframes se-word {
-  0% {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  4%,
-  22% {
-    opacity: 1;
-    transform: none;
-  }
-  26%,
-  100% {
-    opacity: 0;
-    transform: translateY(-22px);
-  }
-}
-@keyframes se-lift {
+@keyframes se-blink {
   50% {
-    transform: translateY(-6px);
+    opacity: 0;
   }
 }
 @keyframes se-drift-a {
@@ -102,7 +86,7 @@ html.js .se-stagger.in > * {
   }
 }
 
-/* Movimiento reducido: sin desplazamientos ni bucles; se ve el primer verbo y todo el contenido. */
+/* Movimiento reducido: sin desplazamientos ni bucles; queda el primer verbo y todo el contenido. */
 @media (prefers-reduced-motion: reduce) {
   html.js .se-reveal,
   html.js .se-stagger > *,
@@ -111,16 +95,12 @@ html.js .se-stagger.in > * {
     transform: none;
     transition: none;
   }
-  .se-rotator > span,
-  .se-float,
   .se-aurora span:nth-child(n),
   .se-marquee-track {
     animation: none;
   }
-  .se-rotator > span:first-child {
-    opacity: 1;
-  }
-  .se-rotator > span:not(:first-child),
+  /* El verbo y la pregunta quedan fijos (el script no arranca): sin cursor. */
+  .se-caret,
   .se-marquee-group[aria-hidden="true"] {
     display: none;
   }

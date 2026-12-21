@@ -1,0 +1,23 @@
+---
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import { demoCaption, demoQuestions } from "../../lib/social-engine-content";
+---
+
+<!--
+  Chat de demostración: decorativo (no es un campo ni recibe foco). El script escribe las preguntas
+  de ejemplo; sin JavaScript o con movimiento reducido queda la primera. Los lectores de pantalla
+  reciben las preguntas en la leyenda.
+-->
+<div class="se-demo-wrap">
+  <div class="se-demo lq" aria-hidden="true">
+    <span class="se-demo-icon"><Sparkles size={18} /></span>
+    <span class="se-demo-line">
+      <span class="se-demo-text">{demoQuestions[0]}</span><span class="se-caret"></span>
+    </span>
+    <span class="se-demo-send"><ArrowUp size={18} /></span>
+  </div>
+  <p class="se-demo-caption">
+    {demoCaption}<span class="sr-only">: {demoQuestions.join(" ")}</span>
+  </p>
+</div>

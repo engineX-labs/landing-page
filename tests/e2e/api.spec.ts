@@ -10,7 +10,7 @@ test.describe("lista de espera", () => {
 
   test("anotarse guarda el email con su origen y confirma", async ({ page }) => {
     await page.goto("/");
-    const form = page.locator('form[data-waitlist="hero"]');
+    const form = page.locator('form[data-waitlist="cierre"]');
     await form.getByLabel("Tu email").fill("ana@tunegocio.com");
     await form.getByRole("button", { name: "Sumarme a la lista" }).click();
 
@@ -18,24 +18,13 @@ test.describe("lista de espera", () => {
     const files = await readdir(E2E_WAITLIST_DIR);
     expect(files).toHaveLength(1);
     const saved = JSON.parse(await readFile(path.join(E2E_WAITLIST_DIR, files[0]), "utf8"));
-    expect(saved).toMatchObject({ email: "ana@tunegocio.com", source: "hero" });
+    expect(saved).toMatchObject({ email: "ana@tunegocio.com", source: "cierre" });
     expect(Date.parse(saved.receivedAt)).not.toBeNaN();
-  });
-
-  test("el formulario de cierre guarda con su propio origen", async ({ page }) => {
-    await page.goto("/");
-    const form = page.locator('form[data-waitlist="cierre"]');
-    await form.getByLabel("Tu email").fill("beto@tunegocio.com");
-    await form.getByRole("button", { name: "Sumarme a la lista" }).click();
-    await expect(form.getByRole("status")).toBeVisible();
-    const [file] = await readdir(E2E_WAITLIST_DIR);
-    const saved = JSON.parse(await readFile(path.join(E2E_WAITLIST_DIR, file), "utf8"));
-    expect(saved.source).toBe("cierre");
   });
 
   test("un email inválido muestra el error junto al campo y no guarda nada", async ({ page }) => {
     await page.goto("/");
-    const form = page.locator('form[data-waitlist="hero"]');
+    const form = page.locator('form[data-waitlist="cierre"]');
     await form.getByLabel("Tu email").fill("ana@tunegocio");
     await form.getByRole("button", { name: "Sumarme a la lista" }).click();
 

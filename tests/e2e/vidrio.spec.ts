@@ -68,6 +68,21 @@ test.describe("vidrio y metal", () => {
     await context.close();
   });
 
+  test("la primera pantalla tiene 8 vidrios o menos", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const glass = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("body *")].filter((el) => {
+          if (el.getClientRects().length === 0) return false; // display: none no cuesta
+          const { top } = el.getBoundingClientRect();
+          return getComputedStyle(el).backdropFilter !== "none" && top < window.innerHeight;
+        }).length,
+    );
+    expect(glass).toBeGreaterThan(0);
+    expect(glass).toBeLessThanOrEqual(8);
+  });
+
   test("el anuncio lleva a la app", async ({ page }) => {
     await page.goto("/");
     await expect(

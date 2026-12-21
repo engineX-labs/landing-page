@@ -1,18 +1,12 @@
 import { expect, test } from "@playwright/test";
-
-const VERBS = ["Entendé", "Compará", "Decidí", "Mejorá"];
+import { heroQuestions, heroTitleText, heroVerbs } from "../../src/lib/social-engine-content";
 
 test.describe("portada", () => {
-  test("un solo h1, con texto fijo para lectores de pantalla y los cuatro verbos", async ({
-    page,
-  }) => {
+  test("el h1 se anuncia completo y la parte que se escribe está oculta", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("h1 .sr-only")).toHaveText(
-      "Entendé, compará, decidí y mejorá lo que funciona en tus redes sin descifrar métricas",
-    );
-    await expect(page.locator("h1 .se-rotator > span")).toHaveText(VERBS);
-    await expect(page.locator("h1 [aria-hidden='true']")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(heroTitleText);
+    await expect(page.locator('h1 [aria-hidden="true"] .se-type')).toHaveCount(1);
   });
 
   test("un solo botón primario en toda la página", async ({ page }) => {
@@ -20,37 +14,42 @@ test.describe("portada", () => {
     await expect(page.locator(".ex-btn-primary")).toHaveCount(1);
   });
 
-  test("el degradé está en cada verbo y no en el contenedor: con background-clip del contenedor se verían todos a la vez", async ({
-    page,
-  }) => {
+  test("el verbo se borra, se escribe letra por letra y cambia", async ({ page }) => {
     await page.goto("/");
-    const paint = await page.evaluate(() => {
-      const bg = (el: Element) => getComputedStyle(el).backgroundImage;
-      return {
-        container: bg(document.querySelector(".se-rotator") as Element),
-        verbs: [...document.querySelectorAll(".se-rotator > span")].map(bg),
-      };
-    });
-    expect(paint.container).toBe("none");
-    expect(paint.verbs).toHaveLength(4);
-    for (const image of paint.verbs) expect(image).toContain("linear-gradient");
-    // Y en todo momento hay, a lo sumo, un verbo visible.
-    const visible = () =>
-      page.$$eval(
-        ".se-rotator > span",
-        (spans) => spans.filter((s) => Number(getComputedStyle(s).opacity) > 0.5).length,
-      );
-    await expect.poll(visible).toBe(1);
+    const typed = page.locator(".se-type-text");
+    const text = () => typed.textContent().then((value) => value ?? "");
+    await expect
+      .poll(async () => (await text()).length, { timeout: 10_000 })
+      .toBeLessThan(heroVerbs[0].length);
+    await expect
+      .poll(text, { timeout: 10_000 })
+      .toMatch(new RegExp(`^(${heroVerbs.slice(1).join("|")})$`));
   });
 
-  test("el verbo cambia con el tiempo", async ({ page }) => {
+  test("el degradé va en el verbo", async ({ page }) => {
     await page.goto("/");
-    const current = () =>
-      page.$$eval(".se-rotator > span", (spans) =>
-        spans.findIndex((s) => Number(getComputedStyle(s).opacity) > 0.9),
-      );
-    await expect.poll(current, { timeout: 5000 }).toBeGreaterThanOrEqual(0);
-    const first = await current();
-    await expect.poll(current, { timeout: 8000 }).not.toBe(first);
+    const typed = page.locator(".se-type-text");
+    await expect(typed).toHaveClass(/\bse-grad\b/);
+    const image = await typed.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(image).toContain("linear-gradient");
+  });
+
+  test("los chips llevan a su escena", async ({ page }) => {
+    await page.goto("/");
+    const chips = page.locator(".se-hero a.lq-chip");
+    await expect(chips).toHaveCount(heroQuestions.length);
+    for (const [i, chip] of heroQuestions.entries()) {
+      await expect(chips.nth(i)).toHaveText(chip.label);
+      await expect(chips.nth(i)).toHaveAttribute("href", chip.href);
+    }
+  });
+
+  test("el chat de demostración es decorativo", async ({ page }) => {
+    await page.goto("/");
+    const demo = page.locator(".se-demo");
+    await expect(demo).toHaveAttribute("aria-hidden", "true");
+    await expect(
+      demo.locator("input, textarea, button, a, [tabindex], [contenteditable]"),
+    ).toHaveCount(0);
   });
 });

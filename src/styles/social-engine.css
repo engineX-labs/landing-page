@@ -34,23 +34,22 @@ body {
   border-radius: var(--radius-pill);
 }
 
-/* Tipografía fluida, centrada, de peso medio (la de Xubio, en Plus Jakarta Sans). */
+/* Títulos en Plus Jakarta Sans 800, apretados (sección 7.1 del diseño). */
 .se-h1,
 .se-h2 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   text-align: center;
   text-wrap: balance;
 }
 .se-h1 {
-  font-size: clamp(36px, 4.2vw, 56px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(38px, 5.6vw, 68px);
+  line-height: 1.04;
 }
 .se-h2 {
   font-size: clamp(26px, 3vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
 .se-lead {
   max-width: 60ch;
@@ -175,101 +174,6 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-/* Hero */
-.se-hero {
-  position: relative;
-  padding-top: clamp(40px, 6vw, 72px);
-  padding-bottom: clamp(48px, 7vw, 96px);
-  overflow: clip;
-}
-.se-hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-6);
-}
-/* Sobre la aurora el gris del sistema no llega a 4,5:1 en todos los puntos: ahí va la tinta. */
-.se-hero .se-lead,
-.se-hero .se-eyebrow {
-  color: var(--ink);
-}
-.se-rotator {
-  display: inline-grid;
-  vertical-align: bottom;
-}
-.se-rotator > span {
-  grid-area: 1 / 1;
-  text-align: center;
-  white-space: nowrap;
-  opacity: 0;
-  animation: se-word 10s cubic-bezier(0.6, 0.05, 0.3, 1) infinite;
-  animation-delay: calc(var(--i) * 2.5s);
-}
-.se-hero-stage {
-  position: relative;
-  z-index: 1;
-  max-width: 1040px;
-  margin: clamp(40px, 6vw, 64px) auto 0;
-}
-.se-float {
-  position: absolute;
-  display: none;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  font-size: 14px;
-  animation: se-lift 6s ease-in-out infinite;
-}
-@media (min-width: 900px) {
-  .se-float {
-    display: flex;
-  }
-}
-.se-float-a {
-  top: -28px;
-  right: 7%;
-}
-.se-float-b {
-  bottom: -28px;
-  left: 6%;
-  animation-delay: -3s;
-}
-
-/* Fondo aurora: manchas de color que derivan muy lento. */
-.se-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(#000 55%, transparent);
-}
-.se-aurora span {
-  position: absolute;
-  width: 640px;
-  height: 640px;
-  border-radius: 50%;
-}
-.se-aurora span:nth-child(1) {
-  top: -260px;
-  left: 4%;
-  background: radial-gradient(closest-side, rgb(255 91 46 / 0.26), transparent);
-  animation: se-drift-a 22s ease-in-out infinite;
-}
-.se-aurora span:nth-child(2) {
-  top: -200px;
-  right: 2%;
-  background: radial-gradient(closest-side, rgb(124 92 255 / 0.2), transparent);
-  animation: se-drift-b 28s ease-in-out infinite;
-}
-.se-aurora span:nth-child(3) {
-  top: -80px;
-  left: 34%;
-  background: radial-gradient(closest-side, rgb(224 48 122 / 0.16), transparent);
-  animation: se-drift-a 34s ease-in-out infinite reverse;
 }
 /* El !important le gana al shorthand `animation` de cada regla, que reinicia el estado a running. */
 .is-paused,

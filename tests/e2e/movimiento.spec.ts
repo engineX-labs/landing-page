@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { demoQuestions, heroVerbs } from "../../src/lib/social-engine-content";
 
 test.describe("movimiento", () => {
   test("la línea conectora se dibuja a medida que se scrollea", async ({ page }) => {
@@ -33,10 +34,7 @@ test.describe("movimiento", () => {
       return {
         aurora: name(".se-aurora span").animationName,
         marquee: name(".se-marquee-track").animationName,
-        float: name(".se-float").animationName,
-        verbs: [...document.querySelectorAll(".se-rotator > span")].map(
-          (s) => getComputedStyle(s).display,
-        ),
+        caret: name(".se-caret").display,
         reveal: [...document.querySelectorAll(".se-reveal")].map((el) => {
           const s = getComputedStyle(el);
           return [s.opacity, s.transform];
@@ -48,12 +46,15 @@ test.describe("movimiento", () => {
     });
     expect(state.aurora).toBe("none");
     expect(state.marquee).toBe("none");
-    expect(state.float).toBe("none");
-    expect(state.verbs).toEqual(["block", "none", "none", "none"]);
+    expect(state.caret).toBe("none");
     expect(
       state.reveal.every(([opacity, transform]) => opacity === "1" && transform === "none"),
     ).toBe(true);
     expect(Number(state.connector)).toBe(0);
+    // El verbo queda fijo en el primero: a los 3 s ya se habría empezado a borrar.
+    await page.waitForTimeout(3000);
+    await expect(page.locator(".se-type-text")).toHaveText(heroVerbs[0]);
+    await expect(page.locator(".se-demo-text")).toHaveText(demoQuestions[0]);
     await context.close();
   });
 
@@ -67,6 +68,8 @@ test.describe("movimiento", () => {
       (els) => els.filter((el) => Number(getComputedStyle(el).opacity) < 1).length,
     );
     expect(hidden).toBe(0);
+    await expect(page.locator(".se-type-text")).toHaveText(heroVerbs[0]);
+    await expect(page.locator(".se-demo-text")).toHaveText(demoQuestions[0]);
     await expect(page.getByRole("heading", { name: /Cómo funciona/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Probalo 7 días sin costo/ })).toBeVisible();
     await context.close();

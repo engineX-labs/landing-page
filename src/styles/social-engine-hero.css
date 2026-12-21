@@ -1,0 +1,218 @@
+/*
+ * Social Engine · hero: aurora, destello, el verbo que se escribe, chips y chat de demostración.
+ * Se importa después de social-engine.css y antes de social-engine-motion.css (que cierra con la
+ * regla de movimiento reducido). Sobre la aurora el texto va en tinta: el gris no llega a 4,5:1.
+ */
+
+/* El hero sube por debajo del encabezado fijo: la aurora sigue detrás y no queda un corte. */
+.se-hero {
+  position: relative;
+  margin-top: calc(-1 * var(--se-header-h));
+  padding-top: calc(var(--se-header-h) + clamp(24px, 5vw, 64px));
+  padding-bottom: clamp(40px, 6vw, 88px);
+  overflow: clip;
+}
+.se-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+.se-hero .se-lead {
+  max-width: 56ch;
+  color: var(--ink);
+}
+
+/* Título en dos líneas: el verbo que se escribe y el resto. */
+.se-hero-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Los verbos invisibles reservan el ancho del más largo; el que se escribe va encima. */
+.se-type {
+  display: inline-grid;
+}
+.se-type > * {
+  grid-area: 1 / 1;
+}
+.se-type-sizer {
+  visibility: hidden;
+}
+.se-type-live {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  white-space: nowrap;
+}
+/* Cursor: 2 px ignite que titila cada 1 s; fijo mientras escribe o borra. */
+.se-caret {
+  display: inline-block;
+  flex: none;
+  width: 2px;
+  height: 0.86em;
+  margin-left: 0.06em;
+  border-radius: 1px;
+  background: var(--ignite);
+  vertical-align: -0.12em;
+  animation: se-blink 1s steps(1) infinite;
+}
+[data-phase="typing"] > .se-caret,
+[data-phase="deleting"] > .se-caret {
+  animation: none;
+}
+
+/* Chips de vidrio: cada uno lleva a su escena. */
+.se-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/*
+ * En el celular, una sola fila que se desliza de borde a borde: cuatro filas apiladas empujaban el
+ * chat fuera de la primera pantalla. El relleno deja lugar al foco y a la sombra del vidrio.
+ */
+@media (max-width: 639px) {
+  .se-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-self: stretch;
+    max-width: none;
+    margin: -8px calc(-1 * var(--space-4)) -16px;
+    padding: 8px var(--space-4) 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--space-4);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .se-chips > li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/* Chat de demostración: un cuadro de vidrio que escribe preguntas de ejemplo. */
+.se-demo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 560px;
+}
+.se-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 32px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+.se-demo-icon {
+  display: grid;
+  flex: none;
+  color: var(--ignite);
+}
+/* Bloque (no flex) para que el cursor siga a la última letra aunque la pregunta ocupe dos líneas. */
+.se-demo-line {
+  flex: 1;
+  min-width: 0;
+}
+.se-demo-line .se-caret {
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+/* Sin JavaScript nada se escribe: el cursor no promete lo que no va a pasar. */
+html:not(.js) .se-caret {
+  display: none;
+}
+/* El botón de envío parece vidrio pero no desenfoca: ya está sobre vidrio. */
+.se-demo-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(158deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 0 var(--lq-rim),
+    inset 0 0 0 1px var(--lq-ring);
+}
+.se-demo-caption {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .se-demo {
+    min-height: 60px;
+    border-radius: 30px;
+    font-size: 16px;
+  }
+}
+
+/* Destello ignite detrás del título. */
+.se-flare {
+  position: absolute;
+  top: calc(var(--se-header-h) - 160px);
+  left: 50%;
+  width: min(900px, 140vw);
+  height: 420px;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(255 91 46 / 0.3), transparent);
+  pointer-events: none;
+}
+
+/* Fondo aurora: cuatro manchas (ignite, violeta, magenta y naranja claro) que derivan muy lento. */
+.se-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.se-aurora span {
+  position: absolute;
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+}
+.se-aurora span:nth-child(1) {
+  top: -280px;
+  left: 2%;
+  background: radial-gradient(closest-side, rgb(255 91 46 / 0.34), transparent);
+  animation: se-drift-a 22s ease-in-out infinite;
+}
+.se-aurora span:nth-child(2) {
+  top: -220px;
+  right: 0;
+  background: radial-gradient(closest-side, rgb(124 92 255 / 0.26), transparent);
+  animation: se-drift-b 28s ease-in-out infinite;
+}
+.se-aurora span:nth-child(3) {
+  top: -60px;
+  left: 32%;
+  background: radial-gradient(closest-side, rgb(224 48 122 / 0.22), transparent);
+  animation: se-drift-a 34s ease-in-out infinite reverse;
+}
+.se-aurora span:nth-child(4) {
+  top: 140px;
+  right: 16%;
+  background: radial-gradient(closest-side, rgb(255 170 110 / 0.18), transparent);
+  animation: se-drift-b 18s ease-in-out infinite reverse;
+}
