@@ -1,0 +1,248 @@
+/*
+ * Vidrio en cuatro capas (`.lq`) y botón de metal (`.se-metal`), con la técnica de polaris.la y los
+ * colores de engineX. Solo en superficies que flotan sobre color; nunca vidrio sobre vidrio.
+ * Presionar: 100 ms ease-out. Soltar: resorte de 420 ms (única excepción a «nada por encima de 300 ms»).
+ */
+
+:root {
+  --lq-blur: 18px;
+  --lq-sat: 160%;
+  --lq-fill-a: rgb(255 255 255 / 0.07);
+  --lq-fill-b: rgb(255 255 255 / 0.02);
+  --lq-fill-ha: rgb(255 255 255 / 0.12);
+  --lq-fill-hb: rgb(255 255 255 / 0.04);
+  --lq-rim: rgb(255 255 255 / 0.28);
+  --lq-bounce: rgb(255 255 255 / 0.06);
+  --lq-ring: rgb(255 255 255 / 0.1);
+  --lq-lens: rgb(255 255 255 / 0.45);
+  --lq-sheen: rgb(255 255 255 / 0.5);
+  --lq-sheen-o: 0.5;
+  --lq-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.6), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+  --lq-spring: cubic-bezier(0.34, 1.22, 0.5, 1);
+}
+
+/* 1. Cuerpo: relleno en diagonal y el desenfoque de lo que hay detrás. */
+.lq {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: linear-gradient(158deg, var(--lq-fill-a), var(--lq-fill-b));
+  -webkit-backdrop-filter: blur(var(--lq-blur)) saturate(var(--lq-sat));
+  backdrop-filter: blur(var(--lq-blur)) saturate(var(--lq-sat));
+  /* 2. Luz arriba, rebote abajo, aro fino y la sombra que lo despega. */
+  box-shadow:
+    inset 0 1px 0 var(--lq-rim),
+    inset 0 -1px 0 var(--lq-bounce),
+    inset 0 0 0 1px var(--lq-ring),
+    var(--lq-shadow);
+  color: var(--ink);
+}
+/* 3. Borde de lente: un cónico recortado a 1,5 px. */
+.lq::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 200deg,
+    transparent 0 6%,
+    var(--lq-lens) 13%,
+    transparent 22% 46%,
+    var(--lq-lens) 55%,
+    transparent 64% 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* 4. Brillo arriba a la izquierda. */
+.lq::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(115% 78% at 24% -12%, var(--lq-sheen), transparent 48%);
+  opacity: var(--lq-sheen-o);
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+.lq > * {
+  position: relative;
+  z-index: 3;
+}
+
+.lq-pill {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+}
+.lq-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+.lq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lq-panel {
+  --lq-blur: 24px;
+  border-radius: 28px;
+}
+.lq-bar {
+  --lq-blur: 22px;
+  --lq-sat: 170%;
+}
+
+/* Presionar y soltar: corto al apretar, resorte al soltar. */
+.lq-press {
+  cursor: pointer;
+  transition:
+    transform 420ms var(--lq-spring),
+    background 240ms ease;
+}
+.lq-press:active {
+  transform: scale(0.955);
+  transition: transform 100ms ease-out;
+}
+.lq-icon.lq-press:active {
+  transform: scale(0.93);
+}
+.lq-chip.lq-press:active {
+  transform: scale(0.97);
+}
+.lq-pill.lq-press:active {
+  transform: scale(0.985, 0.94);
+}
+.lq-press:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lq.lq-press:hover {
+    background: linear-gradient(158deg, var(--lq-fill-ha), var(--lq-fill-hb));
+  }
+  .lq.lq-press:hover::after {
+    opacity: calc(var(--lq-sheen-o) + 0.18);
+  }
+}
+
+/* Metal: cuerpo negro y un aro de 2 px que gira (solo compone: rota un cuadrado detrás del cuerpo). */
+.se-metal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: 22px;
+  border: 0;
+  background: linear-gradient(#272727, #050505);
+  color: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 12px 26px -12px rgb(0 0 0 / 0.75);
+}
+.se-metal::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 300%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    #3b3b3b,
+    #f4f4f2 8%,
+    #4a4a4a 16%,
+    #ff5b2e 30%,
+    #ffb08f 34%,
+    #2b2b2b 46%,
+    #d9dbd6 60%,
+    #3b3b3b 70%,
+    #ff7a52 84%,
+    #3b3b3b
+  );
+  animation: se-metal-spin 6s linear infinite;
+}
+.se-metal::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.14), transparent 55%), linear-gradient(#272727, #050505);
+}
+.se-metal.lq-press:active {
+  transform: scale(0.96);
+}
+@keyframes se-metal-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Salidas: sin soporte, equipos modestos, transparencia o movimiento reducidos, más contraste. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lq {
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+html.fx-lite .lq,
+html.fx-lite .lq.lq-press:hover {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lq,
+  .lq.lq-press:hover {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+@media (prefers-contrast: more) {
+  .lq,
+  .lq.lq-press:hover {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .lq::before,
+  .lq::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-press,
+  .lq-press:active {
+    transform: none;
+    transition: background 240ms ease;
+  }
+  .se-metal::before {
+    animation: none;
+  }
+}

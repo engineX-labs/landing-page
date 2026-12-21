@@ -29,7 +29,7 @@ const id = `waitlist-${source}`;
       <label for={`${id}-company`}>No completes este campo</label>
       <input id={`${id}-company`} name="company" type="text" tabindex="-1" autocomplete="off" />
     </div>
-    <Button type="submit" data-submit>Sumarme a la lista</Button>
+    <Button type="submit" variant="secondary" data-submit>Sumarme a la lista</Button>
   </div>
   <!-- Dos regiones en vivo que ya existen en el DOM: así los lectores de pantalla anuncian el texto. -->
   <p id={`${id}-error`} class="se-form-msg small" data-state="error" data-error role="alert" hidden></p>

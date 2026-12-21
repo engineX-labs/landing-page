@@ -116,29 +116,44 @@
   outline-color: var(--ignite);
 }
 
-/* Navbar en píldora, flotante, de vidrio claro */
+/* Encabezado fijo, sin barra: logo y botones flotan; un fundido arriba los separa del contenido. */
 .se-nav-wrap {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 50;
-  padding: 12px var(--space-4) 0;
+  padding: 12px var(--space-4);
+}
+.se-nav-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  background: linear-gradient(var(--surface) 40%, transparent);
+  pointer-events: none;
 }
 .se-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  max-width: 1040px;
+  max-width: 1200px;
+  height: 48px;
   margin-inline: auto;
-  padding: 8px 8px 8px 20px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
 }
-@supports (backdrop-filter: blur(1px)) {
-  .se-nav {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px) saturate(140%);
+.se-nav-whatsapp {
+  display: none;
+}
+@media (min-width: 768px) {
+  .se-nav-whatsapp {
+    display: inline-flex;
+  }
+}
+.se-cta-rest {
+  display: none;
+}
+@media (min-width: 640px) {
+  .se-cta-rest {
+    display: inline;
   }
 }
 .se-nav-actions {

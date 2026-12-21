@@ -1,4 +1,7 @@
 ---
+import { buildWhatsappUrl } from "../../lib/contact";
+import { appUrl, whatsapp } from "../../lib/site";
+import { ctaLabel, ctaShortLabel, whatsappGreeting } from "../../lib/social-engine-content";
 import Button from "../Button.astro";
 import SocialEngineLogo from "./SocialEngineLogo.astro";
 
@@ -7,6 +10,9 @@ const links = [
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#preguntas", label: "Preguntas" },
 ];
+const talkUrl = buildWhatsappUrl(whatsapp.number, whatsappGreeting);
+// En el celular se ve «Probar»; el resto aparece desde 640 px. El nombre accesible es siempre el completo.
+const ctaRest = ctaLabel.slice(ctaShortLabel.length);
 ---
 
 <div class="se-nav-wrap">
@@ -28,7 +34,18 @@ const links = [
       </ul>
     </nav>
     <div class="se-nav-actions">
-      <Button variant="secondary" href="#lista">Sumarme</Button>
+      <Button
+        variant="secondary"
+        href={talkUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="lq lq-pill lq-press se-nav-whatsapp"
+      >
+        Hablar por WhatsApp
+      </Button>
+      <Button variant="primary" href={appUrl} class="se-metal lq-press" aria-label={ctaLabel}>
+        {ctaShortLabel}<span class="se-cta-rest">{ctaRest}</span>
+      </Button>
     </div>
   </div>
 </div>

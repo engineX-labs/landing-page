@@ -15,9 +15,9 @@ test.describe("portada", () => {
     await expect(page.locator("h1 [aria-hidden='true']")).toHaveCount(1);
   });
 
-  test("un solo botón primario en la portada", async ({ page }) => {
+  test("un solo botón primario en toda la página", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#inicio .ex-btn-primary")).toHaveCount(1);
+    await expect(page.locator(".ex-btn-primary")).toHaveCount(1);
   });
 
   test("el degradé está en cada verbo y no en el contenedor: con background-clip del contenedor se verían todos a la vez", async ({

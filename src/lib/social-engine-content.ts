@@ -16,7 +16,7 @@ export const ctaLabel = "Probar Social Engine";
 export const ctaShortLabel = "Probar";
 
 export const announcement = "Social Engine está en beta privada";
-export const announcementLink = "Sumate a la lista";
+export const announcementLink = "Probalo";
 
 export const heroEyebrow = "Métricas de Instagram y Facebook, sin vueltas";
 
