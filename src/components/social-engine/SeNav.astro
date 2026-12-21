@@ -5,11 +5,6 @@ import { ctaLabel, ctaShortLabel, whatsappGreeting } from "../../lib/social-engi
 import Button from "../Button.astro";
 import SocialEngineLogo from "./SocialEngineLogo.astro";
 
-const links = [
-  { href: "#producto", label: "Producto" },
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#preguntas", label: "Preguntas" },
-];
 const talkUrl = buildWhatsappUrl(whatsapp.number, whatsappGreeting);
 // En el celular se ve «Probar»; el resto aparece desde 640 px. El nombre accesible es siempre el completo.
 const ctaRest = ctaLabel.slice(ctaShortLabel.length);
@@ -20,19 +15,6 @@ const ctaRest = ctaLabel.slice(ctaShortLabel.length);
     <a href="#inicio" class="-m-2 rounded-md p-2" aria-label="Social Engine, ir al inicio">
       <SocialEngineLogo />
     </a>
-    <nav aria-label="Principal">
-      <ul class="se-nav-links">
-        {
-          links.map((link) => (
-            <li>
-              <a href={link.href} class="se-nav-link">
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
     <div class="se-nav-actions">
       <Button
         variant="secondary"

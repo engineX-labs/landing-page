@@ -100,7 +100,8 @@ const titleId = "assistant-title";
   .assistant {
     position: fixed;
     right: var(--space-4);
-    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    /* Sobre la barra de secciones cuando va abajo (ver --se-dock-space en social-engine.css). */
+    bottom: calc(var(--space-4) + var(--se-dock-space, 0px) + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     flex-direction: column;

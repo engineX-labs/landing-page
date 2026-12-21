@@ -1,0 +1,137 @@
+---
+// Barra de secciones de vidrio: desde 1280 px vertical a la izquierda, solo íconos (la etiqueta aparece
+// con el mouse o con el foco); debajo, fija abajo con ícono y etiqueta. Marca la sección visible.
+import CircleQuestionMark from "@lucide/astro/icons/circle-question-mark";
+import Gift from "@lucide/astro/icons/gift";
+import House from "@lucide/astro/icons/house";
+import LayoutGrid from "@lucide/astro/icons/layout-grid";
+import ListOrdered from "@lucide/astro/icons/list-ordered";
+import { sectionLinks } from "../../lib/social-engine-content";
+
+const icons = [House, LayoutGrid, ListOrdered, Gift, CircleQuestionMark];
+---
+
+<nav aria-label="Secciones" class="se-dock lq lq-bar" data-dock>
+  <ul>
+    {
+      sectionLinks.map((link, i) => {
+        const Icon = icons[i];
+        return (
+          <li>
+            <a href={link.href} class="se-dock-link lq-press" data-dock-link>
+              <Icon size={20} aria-hidden="true" />
+              <span class="se-dock-label">{link.label}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
+
+<style>
+  .se-dock {
+    position: fixed;
+    z-index: 55;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    padding: 6px;
+    border-radius: 22px;
+  }
+  .se-dock ul {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .se-dock-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 62px;
+    min-height: 50px;
+    padding: 4px 6px;
+    border-radius: 16px;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .se-dock-link[aria-current="location"] {
+    color: var(--ink);
+    background: linear-gradient(158deg, var(--lq-fill-ha), var(--lq-fill-hb));
+    box-shadow:
+      inset 0 0 0 1px var(--lq-ring),
+      inset 0 1px 0 var(--lq-rim);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .se-dock-link:hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .se-dock {
+      left: 14px;
+      top: 50%;
+      bottom: auto;
+      translate: 0 -50%;
+      padding: 8px 6px;
+      border-radius: 28px;
+    }
+    .se-dock ul {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .se-dock-link {
+      position: relative;
+      width: 42px;
+      min-width: 0;
+      height: 42px;
+      min-height: 0;
+      padding: 0;
+      border-radius: 14px;
+    }
+    /* La etiqueta flota a la derecha del ícono, como un rótulo. */
+    .se-dock-label {
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-raised);
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0;
+      translate: -4px -50%;
+      transition:
+        opacity 160ms ease,
+        translate 160ms ease;
+      pointer-events: none;
+    }
+    .se-dock-link:focus-visible .se-dock-label {
+      opacity: 1;
+      translate: 0 -50%;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .se-dock-link:hover .se-dock-label {
+        opacity: 1;
+        translate: 0 -50%;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .se-dock-label {
+      transition: none;
+    }
+  }
+</style>

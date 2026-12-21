@@ -57,6 +57,19 @@ test.describe("Fidel", () => {
     await expect(toggle).toBeFocused();
   });
 
+  test("en el celular el botón de Fidel queda arriba de la barra de secciones", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubAssistant(page, ok);
+    await page.goto(path);
+    const toggle = page.getByRole("button", { name: "Preguntale a Fidel" });
+    await expect(toggle).toBeVisible();
+    const launcher = await toggle.boundingBox();
+    const dock = await page.getByRole("navigation", { name: "Secciones" }).boundingBox();
+    expect((launcher?.y ?? 0) + (launcher?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) - 8);
+  });
+
   test("las preguntas sugeridas envían la consulta", async ({ page }) => {
     await stubAssistant(page, ok);
     await page.goto(path);

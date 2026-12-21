@@ -13,6 +13,21 @@
   --se-shadow-card: none;
   --se-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --se-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Alto del encabezado fijo y lugar que ocupa la barra de secciones abajo (en escritorio, al costado). */
+  --se-header-h: 72px;
+  --se-dock-space: calc(62px + 16px + 12px);
+}
+@media (min-width: 1280px) {
+  :root {
+    --se-dock-space: 0px;
+  }
+}
+body {
+  padding-bottom: var(--se-dock-space);
+}
+/* Las anclas no quedan tapadas por el encabezado fijo. */
+[id] {
+  scroll-margin-top: calc(var(--se-header-h) + 16px);
 }
 
 .ex-btn {
@@ -161,31 +176,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.se-nav-links {
-  display: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  gap: var(--space-1);
-}
-@media (min-width: 768px) {
-  .se-nav-links {
-    display: flex;
-  }
-}
-.se-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-pill);
-  color: var(--ink-muted);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
 /* Hero */
 .se-hero {
   position: relative;

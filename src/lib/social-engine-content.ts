@@ -15,6 +15,15 @@ export const companyDescription =
 export const ctaLabel = "Probar Social Engine";
 export const ctaShortLabel = "Probar";
 
+/** La barra de secciones: a la izquierda en escritorio, abajo en el celular. */
+export const sectionLinks: readonly { href: string; label: string }[] = [
+  { href: "#inicio", label: "Inicio" },
+  { href: "#producto", label: "Producto" },
+  { href: "#como-funciona", label: "Pasos" },
+  { href: "#prueba", label: "Prueba" },
+  { href: "#preguntas", label: "Preguntas" },
+];
+
 export const announcement = "Social Engine está en beta privada";
 export const announcementLink = "Probalo";
 

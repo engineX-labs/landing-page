@@ -158,7 +158,33 @@ function setupWaitlist() {
   }
 }
 
+/** Barra de secciones: marca la sección que cruza la mitad de la pantalla. */
+function setupDock() {
+  if (!("IntersectionObserver" in window)) return;
+  const links = new Map<string, HTMLElement>();
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-dock-link]")) {
+    links.set(link.hash.slice(1), link);
+  }
+  const mark = (id: string) => {
+    for (const [key, link] of links) {
+      if (key === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) if (entry.isIntersecting) mark(entry.target.id);
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  for (const id of links.keys()) {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  }
+}
+
 setupReveal();
+setupDock();
 setupPause();
 setupConnector();
 setupModules();
