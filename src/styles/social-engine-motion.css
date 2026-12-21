@@ -4,22 +4,6 @@
  * Se importa después de social-engine.css: la regla de movimiento reducido tiene que ir al final.
  */
 
-/* Carrusel infinito de redes */
-.se-marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-.se-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: se-marquee 30s linear infinite;
-}
-.se-marquee-group {
-  display: flex;
-  gap: var(--space-3);
-  padding-right: var(--space-3);
-}
-
 /* Aparición al scrollear (la de Xubio). Arranca antes de entrar en pantalla: ver el script. */
 html.js .se-reveal {
   opacity: 0;
@@ -71,11 +55,6 @@ html.js .se-stagger.in > * {
     transform: translate(-38px, 46px) scale(1.08);
   }
 }
-@keyframes se-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 
 @media (hover: hover) and (pointer: fine) {
   .se-card-hover:hover {
@@ -95,21 +74,11 @@ html.js .se-stagger.in > * {
     transform: none;
     transition: none;
   }
-  .se-aurora span:nth-child(n),
-  .se-marquee-track {
+  .se-aurora span:nth-child(n) {
     animation: none;
   }
   /* El verbo y la pregunta quedan fijos (el script no arranca): sin cursor. */
-  .se-caret,
-  .se-marquee-group[aria-hidden="true"] {
+  .se-caret {
     display: none;
-  }
-  .se-marquee {
-    mask-image: none;
-  }
-  .se-marquee-track {
-    width: auto;
-    justify-content: center;
-    flex-wrap: wrap;
   }
 }

@@ -3,11 +3,13 @@ import {
   benefits,
   demoQuestions,
   faqs,
+  heroLead,
   heroQuestions,
   heroTitleText,
   howItWorks,
   modules,
   networks,
+  networksTitle,
   pageDescription,
   scenes,
   trial,
@@ -35,18 +37,39 @@ describe("contenido de Social Engine", () => {
     expect(demoQuestions).toHaveLength(3);
   });
 
-  it("describe el MVP: cuatro módulos con claves únicas, cuatro pasos y solo Instagram y Facebook", () => {
+  it("describe el producto: cuatro módulos con claves únicas, cuatro pasos y solo Instagram y TikTok", () => {
     expect(modules.map((m) => m.key)).toEqual(["connect", "report", "chat", "ideas"]);
     expect(howItWorks).toHaveLength(4);
     expect(benefits).toHaveLength(3);
-    expect([...networks]).toEqual(["Instagram", "Facebook"]);
+    expect([...networks]).toEqual(["Instagram", "TikTok"]);
+    expect(networksTitle).toBe("Funciona con tu Instagram y tu TikTok");
   });
 
-  it("no promete lo que el MVP no tiene: programar, bandeja, automatizaciones ni otras redes", () => {
-    const text = JSON.stringify({ modules, howItWorks, benefits, faqs, trial, pageDescription });
-    expect(text).not.toMatch(
-      /TikTok|LinkedIn|YouTube|MCP|ChatGPT|Claude|calendario|bandeja|automatizacion/i,
-    );
+  it("Facebook no se nombra: solo es el login de Instagram", () => {
+    const text = JSON.stringify({
+      scenes,
+      modules,
+      howItWorks,
+      benefits,
+      faqs,
+      trial,
+      heroLead,
+      pageDescription,
+    });
+    expect(text).not.toMatch(/Facebook/i);
+  });
+
+  it("no promete lo que no existe: bandeja, automatizaciones ni otras redes", () => {
+    const text = JSON.stringify({
+      scenes,
+      modules,
+      howItWorks,
+      benefits,
+      faqs,
+      trial,
+      pageDescription,
+    });
+    expect(text).not.toMatch(/LinkedIn|YouTube|MCP|ChatGPT|Claude|bandeja|automatizacion/i);
   });
 
   it("no publica precios ni cifras de uso inventadas; la prueba es de 7 días", () => {

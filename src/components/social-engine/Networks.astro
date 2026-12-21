@@ -1,33 +1,70 @@
 ---
-import { networks } from "../../lib/social-engine-content";
-
-const groups = [false, true];
+import { networks, networksTitle } from "../../lib/social-engine-content";
 ---
 
+<!-- Una fila quieta con las dos redes. Los chips no son botones: no llevan lq-press. -->
 <section class="se-networks" aria-labelledby="redes-title">
-  <p id="redes-title" class="se-eyebrow">Funciona con tu Instagram y tu Facebook</p>
-  <div class="se-marquee mt-6" data-pausable>
-    <ul class="se-marquee-track m-0 list-none p-0">
-      {
-        groups.map((hidden) => (
-          <li class="se-marquee-group" aria-hidden={hidden ? "true" : undefined}>
-            {networks.map((name) => (
-              <span class="ex-tag ex-tag-neutral">{name}</span>
-            ))}
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+  <p id="redes-title" class="se-eyebrow">{networksTitle}</p>
+  <ul class="se-networks-row">
+    {
+      networks.map((name) => (
+        <li class="lq lq-chip">
+          {name === "Instagram" ? (
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5.5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.3" cy="6.7" r="1" class="se-net-dot" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6" />
+              <path d="M13.5 3c.4 2.7 2.4 4.6 5.5 4.8" />
+            </svg>
+          )}
+          <span>{name}</span>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style>
   .se-networks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
     padding-block: var(--space-8);
   }
-  .se-networks :global(.ex-tag) {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    font-size: 14px;
+  /* Desde 960 px la línea conectora sube 48 px sobre esta sección: el relleno la deja debajo de los chips. */
+  @media (min-width: 960px) {
+    .se-networks {
+      padding-bottom: var(--space-16);
+    }
+  }
+  .se-networks-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Sobre Carbón liso el desenfoque no se ve y cuesta: el chip conserva el vidrio sin backdrop-filter. */
+  .se-networks-row .lq {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .se-net-dot {
+    fill: currentColor;
+    stroke: none;
   }
 </style>

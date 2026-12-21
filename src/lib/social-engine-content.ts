@@ -5,7 +5,7 @@ export const productName = "Social Engine";
 export const pageTitle = "Social Engine · Entendé qué funciona en tus redes";
 
 export const pageDescription =
-  "Social Engine es la herramienta de engineX que lee las métricas de tu Instagram y tu Facebook y te dice qué publicaciones funcionan y qué repetir. Prueba gratuita de 7 días. Sumate a la lista de espera.";
+  "Social Engine es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok y te dice qué publicaciones funcionan y qué repetir. Prueba gratuita de 7 días. Sumate a la lista de espera.";
 
 /** Qué es engineX, para el JSON-LD y /llms.txt. */
 export const companyDescription =
@@ -60,15 +60,16 @@ export const demoCaption = "Ejemplos de lo que le podés preguntar a tus métric
 
 export const whatsappGreeting = "Hola engineX, quiero saber más sobre Social Engine.";
 
-/** Las redes con las que conecta, para el carrusel. */
-export const networks = ["Instagram", "Facebook"] as const;
+/** Las redes con las que conecta. Facebook no se nombra: solo es el login de Instagram. */
+export const networks = ["Instagram", "TikTok"] as const;
+export const networksTitle = "Funciona con tu Instagram y tu TikTok";
 
 export type ModuleKey = "connect" | "report" | "chat" | "ideas";
 
 export const modules: { key: ModuleKey; title: string; text: string }[] = [
   {
     key: "connect",
-    title: "Conexión con Instagram y Facebook",
+    title: "Conexión con Instagram y TikTok",
     text: "Conectás tus cuentas con la autorización oficial de cada red. Solo leemos las métricas: no publicamos ni respondemos por vos.",
   },
   {
@@ -167,7 +168,7 @@ export const CAPTURED_SCENES: readonly SceneKey[] = scenes
 export const howItWorks = [
   {
     title: "Conectá tus cuentas",
-    text: "Autorizás tu Instagram y tu Facebook. Solo leemos las métricas.",
+    text: "Autorizás tu Instagram y tu TikTok. Solo leemos las métricas.",
   },
   {
     title: "Recibí el informe",
@@ -194,7 +195,7 @@ export const benefits = [
   {
     key: "all",
     title: "Todo en un solo informe",
-    text: "Instagram y Facebook juntos, con lo mejor, lo peor y qué hacer.",
+    text: "Instagram y TikTok juntos, con lo mejor, lo peor y qué hacer.",
   },
   {
     key: "focus",
@@ -213,11 +214,11 @@ export const faqs: { question: string; answer: string }[] = [
   {
     question: "¿Qué es Social Engine?",
     answer:
-      "Es la herramienta de engineX que lee las métricas de tu Instagram y tu Facebook y te dice qué publicaciones funcionan y qué repetir. Incluye un informe semanal, un chat para preguntarle a tus métricas y 3 ideas de posteo por semana.",
+      "Es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok y te dice qué publicaciones funcionan y qué repetir. Incluye un informe semanal, un chat para preguntarle a tus métricas y 3 ideas de posteo por semana.",
   },
   {
     question: "¿Con qué redes funciona?",
-    answer: "Por ahora con Instagram y Facebook. No hay fecha confirmada para otras redes.",
+    answer: "Por ahora con Instagram y TikTok. No hay fecha confirmada para otras redes.",
   },
   {
     question: "¿Cuándo abre?",

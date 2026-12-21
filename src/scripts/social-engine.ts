@@ -34,7 +34,7 @@ function setupReveal() {
   for (const el of targets) observer.observe(el);
 }
 
-/** Pausa las animaciones infinitas (aurora, carrusel, tarjetas) mientras no se ven. */
+/** Pausa las animaciones infinitas (aurora y la máquina de escribir del hero) mientras no se ven. */
 function setupPause() {
   if (!("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver((entries) => {

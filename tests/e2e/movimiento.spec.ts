@@ -14,12 +14,30 @@ test.describe("movimiento", () => {
     await expect.poll(offset).toBeLessThan(1);
   });
 
-  test("la aurora y el carrusel se pausan fuera de pantalla", async ({ page }) => {
+  test("la aurora se pausa fuera de pantalla", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#inicio")).not.toHaveClass(/is-paused/);
     await page.locator("#lista").scrollIntoViewIfNeeded();
     await expect(page.locator("#inicio")).toHaveClass(/is-paused/);
-    await expect(page.locator(".se-marquee")).toHaveClass(/is-paused/);
+  });
+
+  test("la línea conectora arranca debajo de las redes, sin cruzar los chips", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const chipsBottom = await page
+      .locator(".se-networks-row")
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    const lineTop = await page
+      .locator("[data-connector]")
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(lineTop).toBeGreaterThanOrEqual(chipsBottom);
+  });
+
+  test("las redes son una fila quieta, sin carrusel", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".se-marquee")).toHaveCount(0);
+    await expect(page.locator(".se-networks .lq-chip")).toHaveText(["Instagram", "TikTok"]);
+    await expect(page.locator(".se-networks .lq-press")).toHaveCount(0);
   });
 
   test("con movimiento reducido no hay bucles ni desplazamientos, y todo se ve", async ({
@@ -33,7 +51,6 @@ test.describe("movimiento", () => {
       const name = (sel: string) => getComputedStyle(document.querySelector(sel) as Element);
       return {
         aurora: name(".se-aurora span").animationName,
-        marquee: name(".se-marquee-track").animationName,
         caret: name(".se-caret").display,
         reveal: [...document.querySelectorAll(".se-reveal")].map((el) => {
           const s = getComputedStyle(el);
@@ -45,7 +62,6 @@ test.describe("movimiento", () => {
       };
     });
     expect(state.aurora).toBe("none");
-    expect(state.marquee).toBe("none");
     expect(state.caret).toBe("none");
     expect(
       state.reveal.every(([opacity, transform]) => opacity === "1" && transform === "none"),
