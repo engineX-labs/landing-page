@@ -85,6 +85,41 @@ test.describe("barra de secciones en el celular", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test("al entrar por un link a la mitad o al saltar, marca la sección donde está", async ({
+    page,
+  }) => {
+    const current = page
+      .getByRole("navigation", { name: "Secciones" })
+      .locator('[aria-current="location"]');
+    await page.goto("/#lista");
+    await expect(current).toHaveAccessibleName("Preguntas");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(current).toHaveAccessibleName("Inicio");
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(current).toHaveAccessibleName("Preguntas");
+  });
+
+  test("a 320 px entra entera en la pantalla, con cada etiqueta dentro de su botón", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/");
+    const fits = await page
+      .getByRole("navigation", { name: "Secciones" })
+      .locator("a")
+      .evaluateAll((links) =>
+        links.map((link) => {
+          const a = link.getBoundingClientRect();
+          const label = link.querySelector(".se-dock-label")?.getBoundingClientRect();
+          const inside = !!label && label.left >= a.left - 0.5 && label.right <= a.right + 0.5;
+          return a.left >= 0 && a.right <= window.innerWidth && inside;
+        }),
+      );
+    expect(fits).toEqual([true, true, true, true, true]);
+  });
 });
 
 test.describe("foco y landmarks", () => {

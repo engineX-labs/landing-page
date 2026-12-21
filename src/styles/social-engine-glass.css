@@ -130,18 +130,24 @@
     transform 420ms var(--lq-spring),
     background 240ms ease;
 }
-.lq-press:active {
-  transform: scale(0.955);
-  transition: transform 100ms ease-out;
-}
-.lq-icon.lq-press:active {
-  transform: scale(0.93);
-}
-.lq-chip.lq-press:active {
-  transform: scale(0.97);
-}
-.lq-pill.lq-press:active {
-  transform: scale(0.985, 0.94);
+/* Las escalas solo existen sin movimiento reducido (así ninguna especificidad le gana a la preferencia). */
+@media (prefers-reduced-motion: no-preference) {
+  .lq-press:active {
+    transform: scale(0.955);
+    transition: transform 100ms ease-out;
+  }
+  .lq-icon.lq-press:active {
+    transform: scale(0.93);
+  }
+  .lq-chip.lq-press:active {
+    transform: scale(0.97);
+  }
+  .lq-pill.lq-press:active {
+    transform: scale(0.985, 0.94);
+  }
+  .se-metal.lq-press:active {
+    transform: scale(0.96);
+  }
 }
 .lq-press:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -201,9 +207,6 @@
   background:
     linear-gradient(rgb(255 255 255 / 0.14), transparent 55%), linear-gradient(#272727, #050505);
 }
-.se-metal.lq-press:active {
-  transform: scale(0.96);
-}
 @keyframes se-metal-spin {
   to {
     transform: rotate(1turn);
@@ -247,9 +250,7 @@ html.fx-lite .lq.lq-press:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lq-press,
-  .lq-press:active {
-    transform: none;
+  .lq-press {
     transition: background 240ms ease;
   }
   .se-metal::before {

@@ -170,8 +170,9 @@ html.js .se-capture.in {
       padding-left: var(--space-4);
     }
   }
-  /* Al lado está la lista con el mismo texto: en el panel queda para lectores de pantalla. */
-  .se-scene-copy {
+  /* Al lado está la lista con el mismo texto: en el panel queda para lectores de pantalla. Con `.lq >`
+     para ganarle a `.lq > * { position: relative }` del vidrio: si no, ocupa lugar y descentra la captura. */
+  .lq > .se-scene-copy {
     position: absolute;
     width: 1px;
     height: 1px;

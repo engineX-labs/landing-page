@@ -65,6 +65,21 @@ test.describe("escenas del producto", () => {
     }
   });
 
+  test("en escritorio cada captura queda centrada en su panel", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Sin la entrada (translateY de 12 px) de las capturas que todavía no aparecieron.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const offsets = await page.locator(".se-scene").evaluateAll((panels) =>
+      panels.map((panel) => {
+        const p = panel.getBoundingClientRect();
+        const c = panel.querySelector(".se-capture")?.getBoundingClientRect();
+        return c ? Math.abs(c.top - p.top - (p.bottom - c.bottom)) : 0;
+      }),
+    );
+    for (const offset of offsets) expect(offset).toBeLessThanOrEqual(2);
+  });
+
   test("en tableta va la captura de escritorio y no ocupa más de una pantalla", async ({
     page,
   }) => {

@@ -64,6 +64,21 @@ const icons = [House, LayoutGrid, ListOrdered, Gift, CircleQuestionMark];
     font-weight: 600;
     text-decoration: none;
   }
+  /* Hasta 359 px (iPhone SE, zoom de pantalla) cinco botones de 62 px no entran: se reparten el ancho. */
+  @media (max-width: 359px) {
+    .se-dock {
+      width: calc(100vw - 16px);
+    }
+    .se-dock li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .se-dock-link {
+      min-width: 0;
+      padding-inline: 2px;
+      font-size: 10px;
+    }
+  }
   .se-dock-link[aria-current="location"] {
     background: linear-gradient(158deg, var(--lq-fill-ha), var(--lq-fill-hb));
     box-shadow:

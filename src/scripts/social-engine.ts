@@ -1,6 +1,6 @@
 // Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y setTimeout.
 
-import { connectorOffset } from "../lib/social-engine-ui";
+import { connectorOffset, currentSection } from "../lib/social-engine-ui";
 import {
   DEMO_TIMING,
   HERO_TIMING,
@@ -85,19 +85,11 @@ function setupTypewriters() {
 function setupConnector() {
   const el = document.querySelector<HTMLElement>("[data-connector]");
   if (!el) return;
-  let frame = 0;
-  const update = () => {
-    frame = 0;
+  onScrollFrame(() => {
     const { top, height } = el.getBoundingClientRect();
     const offset = connectorOffset({ top, height, viewport: window.innerHeight, reducedMotion });
     el.style.setProperty("--offset", offset.toFixed(3));
-  };
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(update);
-  };
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-  update();
+  });
 }
 
 /**
@@ -144,48 +136,46 @@ function setupScenes() {
   for (const capture of captures) reveal.observe(capture);
 }
 
-/** Barra de secciones: marca la sección que cruza la mitad de la pantalla. */
+/**
+ * Barra de secciones: marca la última sección que ya pasó la mitad de la pantalla. Se calcula por
+ * posición en cada cuadro de scroll, así acierta al entrar por un link a la mitad o después de un salto.
+ */
 function setupDock() {
-  if (!("IntersectionObserver" in window)) return;
-  const links = new Map<string, HTMLElement>();
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-dock-link]")) {
-    links.set(link.hash.slice(1), link);
-  }
-  const mark = (id: string) => {
-    for (const [key, link] of links) {
-      if (key === id) link.setAttribute("aria-current", "location");
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-dock-link]")];
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+  let marked = -2;
+  onScrollFrame(() => {
+    const tops = sections.map((s) => s?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY);
+    const index = Math.max(0, currentSection(tops, window.innerHeight / 2));
+    if (index === marked) return;
+    marked = index;
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
-    }
-  };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) if (entry.isIntersecting) mark(entry.target.id);
-    },
-    { rootMargin: "-45% 0px -50% 0px" },
-  );
-  for (const id of links.keys()) {
-    const section = document.getElementById(id);
-    if (section) observer.observe(section);
-  }
+    });
+  });
 }
 
 /** Encabezado: el fundido de fondo aparece cuando hay contenido pasando por debajo. */
 function setupHeader() {
   const header = document.querySelector<HTMLElement>(".se-nav-wrap");
   if (!header) return;
+  onScrollFrame(() => header.toggleAttribute("data-scrolled", window.scrollY > 8));
+}
+
+/** Corre `fn` una vez al empezar y una vez por cuadro mientras se scrollea o cambia el tamaño. */
+function onScrollFrame(fn: () => void) {
   let frame = 0;
-  const update = () => {
-    frame = 0;
-    header.toggleAttribute("data-scrolled", window.scrollY > 8);
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      fn();
+    });
   };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    },
-    { passive: true },
-  );
-  update();
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  fn();
 }
 
 setupReveal();

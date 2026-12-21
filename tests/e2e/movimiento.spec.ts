@@ -74,6 +74,22 @@ test.describe("movimiento", () => {
     await context.close();
   });
 
+  test("con movimiento reducido nada se achica al presionar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    for (const selector of [".se-chips a", ".se-metal", ".se-nav-whatsapp"]) {
+      const el = page.locator(selector).first();
+      const box = await el.boundingBox();
+      await page.mouse.move((box?.x ?? 0) + 8, (box?.y ?? 0) + 8);
+      await page.mouse.down();
+      expect(await el.evaluate((node) => getComputedStyle(node).transform), selector).toBe("none");
+      // Soltar fuera para no navegar.
+      await page.mouse.move(1, 450);
+      await page.mouse.up();
+    }
+  });
+
   test("sin JavaScript todo el contenido se ve", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

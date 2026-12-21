@@ -221,6 +221,26 @@ test("con movimiento reducido el panel no se desplaza", async ({ browser }) => {
   await context.close();
 });
 
+test("en el celular, con la conversación larga, el panel entra entero debajo del encabezado", async ({
+  page,
+}) => {
+  await stubAssistant(page, ok);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path);
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await page.getByRole("button", { name: "Preguntale a Fidel" }).click();
+  const panel = page.locator(".assistant-panel");
+  await expect(panel).toBeVisible();
+  await panel.locator(".assistant-log").evaluate((log) => {
+    const long = document.createElement("div");
+    long.style.height = "3000px";
+    log.append(long);
+  });
+  const box = await panel.boundingBox();
+  const header = await page.locator(".se-nav-wrap").boundingBox();
+  expect(box?.y ?? 0).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+});
+
 test.describe("sin key de Gemini (como el servidor de pruebas)", () => {
   test("el widget no aparece y el endpoint está apagado", async ({ page, request }) => {
     await page.goto("/");

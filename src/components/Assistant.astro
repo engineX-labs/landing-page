@@ -120,7 +120,10 @@ const titleId = "assistant-title";
     display: flex;
     flex-direction: column;
     width: min(400px, calc(100vw - 2 * var(--space-4)));
-    max-height: min(560px, calc(100dvh - 140px));
+    /* Lo que suben el widget la barra de secciones y el área segura de abajo se descuenta del alto:
+       así el título y el botón de cerrar nunca quedan fuera de la pantalla. */
+    --assistant-lift: calc(var(--se-dock-space, 0px) + env(safe-area-inset-bottom));
+    max-height: min(560px, calc(100dvh - 140px - var(--assistant-lift)));
     background: var(--surface-raised);
     border: 1px solid var(--line);
     border-radius: var(--radius-xl);
@@ -148,7 +151,7 @@ const titleId = "assistant-title";
   }
   @media (max-width: 767px) {
     .assistant-panel {
-      max-height: calc(100dvh - 180px);
+      max-height: calc(100dvh - 180px - var(--assistant-lift));
     }
   }
 

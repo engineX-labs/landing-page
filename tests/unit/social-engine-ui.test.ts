@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectorOffset } from "../../src/lib/social-engine-ui";
+import { connectorOffset, currentSection } from "../../src/lib/social-engine-ui";
 
 describe("connectorOffset", () => {
   const viewport = 800;
@@ -23,5 +23,23 @@ describe("connectorOffset", () => {
 
   it("con movimiento reducido se muestra entero", () => {
     expect(connectorOffset({ top: 900, height, viewport, reducedMotion: true })).toBe(0);
+  });
+});
+
+describe("currentSection", () => {
+  it("es la última sección cuyo borde superior ya pasó la línea", () => {
+    expect(currentSection([-900, -200, 300, 1200], 422)).toBe(2);
+  });
+
+  it("antes de la primera sección no hay ninguna (-1)", () => {
+    expect(currentSection([500, 1500], 422)).toBe(-1);
+  });
+
+  it("después de la última, sigue la última aunque haya contenido no listado debajo", () => {
+    expect(currentSection([-5000, -3000, -800], 422)).toBe(2);
+  });
+
+  it("una sección justo en la línea cuenta como pasada", () => {
+    expect(currentSection([-100, 422], 422)).toBe(1);
   });
 });

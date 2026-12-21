@@ -18,3 +18,16 @@ export function connectorOffset({ top, height, viewport, reducedMotion }: Connec
   const progress = (viewport * 0.85 - top) / (height + viewport * 0.3);
   return 1 - Math.min(1, Math.max(0, progress));
 }
+
+/**
+ * Índice de la última sección cuyo borde superior ya pasó la línea (px desde arriba de la pantalla), o
+ * -1 si ninguna llegó. La marca sale de dónde está la página y no de qué cruzó una franja, así no queda
+ * vieja después de un salto ni dentro de contenido que no está en la lista.
+ */
+export function currentSection(tops: readonly number[], line: number): number {
+  let current = -1;
+  tops.forEach((top, i) => {
+    if (top <= line) current = i;
+  });
+  return current;
+}
