@@ -64,30 +64,8 @@ export const whatsappGreeting = "Hola engineX, quiero saber más sobre Social En
 export const networks = ["Instagram", "TikTok"] as const;
 export const networksTitle = "Funciona con tu Instagram y tu TikTok";
 
-export type ModuleKey = "connect" | "report" | "chat" | "ideas";
-
-export const modules: { key: ModuleKey; title: string; text: string }[] = [
-  {
-    key: "connect",
-    title: "Conexión con Instagram y TikTok",
-    text: "Conectás tus cuentas con la autorización oficial de cada red. Solo leemos las métricas: no publicamos ni respondemos por vos.",
-  },
-  {
-    key: "report",
-    title: "Informe semanal",
-    text: "Una vez por semana te llegan tus 3 mejores publicaciones, la que peor funcionó y una recomendación concreta. Por correo o por WhatsApp.",
-  },
-  {
-    key: "chat",
-    title: "Chat con tus métricas",
-    text: "Preguntás con tus palabras, por ejemplo qué día te conviene publicar, y te contestamos con los datos de tus cuentas.",
-  },
-  {
-    key: "ideas",
-    title: "3 ideas de posteo por semana",
-    text: "Cada semana te proponemos tres ideas basadas en lo que ya funcionó en tus redes. Vos decidís cuáles usar.",
-  },
-];
+/** Sección del producto: la muestra de la app con capturas reales, escena por escena. */
+export const productLead = "Así se ve la app por dentro, con los datos de una marca de ejemplo.";
 
 export type SceneKey =
   | "conectar"

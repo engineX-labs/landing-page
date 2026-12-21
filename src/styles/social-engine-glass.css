@@ -112,6 +112,11 @@
   --lq-blur: 22px;
   --lq-sat: 170%;
 }
+/* Vidrio sin desenfoque: sobre Carbón liso el blur no se ve y cuesta; el material queda igual. */
+.lq-flat {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 /* Presionar y soltar: corto al apretar, resorte al soltar. */
 .lq-press {

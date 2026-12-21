@@ -7,7 +7,6 @@ import {
   heroQuestions,
   heroTitleText,
   howItWorks,
-  modules,
   networks,
   networksTitle,
   pageDescription,
@@ -37,8 +36,8 @@ describe("contenido de Social Engine", () => {
     expect(demoQuestions).toHaveLength(3);
   });
 
-  it("describe el producto: cuatro módulos con claves únicas, cuatro pasos y solo Instagram y TikTok", () => {
-    expect(modules.map((m) => m.key)).toEqual(["connect", "report", "chat", "ideas"]);
+  it("describe el producto: siete escenas con claves únicas, cuatro pasos y solo Instagram y TikTok", () => {
+    expect(new Set(scenes.map((s) => s.key)).size).toBe(7);
     expect(howItWorks).toHaveLength(4);
     expect(benefits).toHaveLength(3);
     expect([...networks]).toEqual(["Instagram", "TikTok"]);
@@ -48,7 +47,6 @@ describe("contenido de Social Engine", () => {
   it("Facebook no se nombra: solo es el login de Instagram", () => {
     const text = JSON.stringify({
       scenes,
-      modules,
       howItWorks,
       benefits,
       faqs,
@@ -62,7 +60,6 @@ describe("contenido de Social Engine", () => {
   it("no promete lo que no existe: bandeja, automatizaciones ni otras redes", () => {
     const text = JSON.stringify({
       scenes,
-      modules,
       howItWorks,
       benefits,
       faqs,
@@ -73,14 +70,14 @@ describe("contenido de Social Engine", () => {
   });
 
   it("no publica precios ni cifras de uso inventadas; la prueba es de 7 días", () => {
-    const text = JSON.stringify({ faqs, trial, modules });
+    const text = JSON.stringify({ faqs, trial, scenes });
     expect(text).not.toMatch(/US\$|USD|\$\s?\d|\d+\s?%|\d+\.\d{3}\s+(empresas|clientes)/i);
     expect(trial.points).toContain("Prueba gratuita de 7 días");
     expect(faqs.some((f) => f.question === "¿Hay prueba gratuita?")).toBe(true);
   });
 
   it("el copy no usa tuteo", () => {
-    const text = JSON.stringify({ faqs, modules, howItWorks, benefits, trial });
+    const text = JSON.stringify({ faqs, scenes, howItWorks, benefits, trial });
     expect(text).not.toMatch(/\b(tienes|puedes|quieres|tu equipo puede)\b/i);
   });
 });

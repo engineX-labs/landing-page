@@ -5,7 +5,7 @@ import { outlineOf } from "./helpers";
 test.describe("accesibilidad y SEO", () => {
   test("el foco de los controles es de 2px sólido con 2px de separación", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("tab").first().focus();
+    await page.locator("[data-scene-link]").first().focus();
     await page.keyboard.press("Tab");
     expect(await outlineOf(page)).toEqual({ style: "solid", width: "2px", offset: "2px" });
     await page.locator(".se-hero a.lq-chip").first().focus();

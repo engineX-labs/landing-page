@@ -36,6 +36,15 @@ test.describe("barra de secciones en escritorio", () => {
     await page.getByRole("navigation", { name: "Secciones" }).getByRole("link").first().focus();
     expect(await outlineOf(page)).toEqual({ style: "solid", width: "2px", offset: "2px" });
   });
+
+  test("a 1280 px no se pega a la lista de escenas", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    await page.locator("#escena-fidel").scrollIntoViewIfNeeded();
+    const dock = await page.getByRole("navigation", { name: "Secciones" }).boundingBox();
+    const list = await page.locator(".se-scene-list").boundingBox();
+    expect((list?.x ?? 0) - ((dock?.x ?? 0) + (dock?.width ?? 0))).toBeGreaterThanOrEqual(16);
+  });
 });
 
 test.describe("barra de secciones en el celular", () => {

@@ -40,6 +40,11 @@ html.js .se-stagger.in > * {
   transition-delay: 320ms;
 }
 
+@keyframes se-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes se-blink {
   50% {
     opacity: 0;
@@ -74,8 +79,14 @@ html.js .se-stagger.in > * {
     transform: none;
     transition: none;
   }
-  .se-aurora span:nth-child(n) {
+  .se-aurora span:nth-child(n),
+  .se-scene-link[aria-current="step"] .se-scene-more {
     animation: none;
+  }
+  html.js .se-capture {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   /* El verbo y la pregunta quedan fijos (el script no arranca): sin cursor. */
   .se-caret {

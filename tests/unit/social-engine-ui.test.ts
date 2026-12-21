@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectorOffset, nextTabIndex } from "../../src/lib/social-engine-ui";
+import { connectorOffset } from "../../src/lib/social-engine-ui";
 
 describe("connectorOffset", () => {
   const viewport = 800;
@@ -23,25 +23,5 @@ describe("connectorOffset", () => {
 
   it("con movimiento reducido se muestra entero", () => {
     expect(connectorOffset({ top: 900, height, viewport, reducedMotion: true })).toBe(0);
-  });
-});
-
-describe("nextTabIndex", () => {
-  it("las flechas avanzan y retroceden, y dan la vuelta en los extremos", () => {
-    expect(nextTabIndex(0, "ArrowDown", 7)).toBe(1);
-    expect(nextTabIndex(0, "ArrowRight", 7)).toBe(1);
-    expect(nextTabIndex(3, "ArrowUp", 7)).toBe(2);
-    expect(nextTabIndex(0, "ArrowLeft", 7)).toBe(6);
-    expect(nextTabIndex(6, "ArrowDown", 7)).toBe(0);
-  });
-
-  it("Home y End van al primero y al último", () => {
-    expect(nextTabIndex(3, "Home", 7)).toBe(0);
-    expect(nextTabIndex(3, "End", 7)).toBe(6);
-  });
-
-  it("cualquier otra tecla no mueve la selección", () => {
-    expect(nextTabIndex(3, "Enter", 7)).toBeUndefined();
-    expect(nextTabIndex(3, "a", 7)).toBeUndefined();
   });
 });

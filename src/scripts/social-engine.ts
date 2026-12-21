@@ -1,7 +1,7 @@
 // Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y fetch.
 
 import { demoQuestions, heroVerbs } from "../lib/social-engine-content";
-import { connectorOffset, nextTabIndex } from "../lib/social-engine-ui";
+import { connectorOffset } from "../lib/social-engine-ui";
 import {
   DEMO_TIMING,
   HERO_TIMING,
@@ -91,41 +91,48 @@ function setupConnector() {
   update();
 }
 
-/** Pestañas de módulos: flechas, Home y End, botones anterior y siguiente, y puntos de avance. */
-function setupModules() {
-  const root = document.querySelector<HTMLElement>("[data-modules]");
-  if (!root) return;
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-tab]")];
-  const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
-  const dots = [...root.querySelectorAll<HTMLElement>(".se-dot")];
-
-  const select = (index: number, focus = false) => {
-    tabs.forEach((tab, i) => {
-      const on = i === index;
-      tab.setAttribute("aria-selected", String(on));
-      tab.tabIndex = on ? 0 : -1;
-      panels[i].hidden = !on;
-      dots[i]?.toggleAttribute("data-active", on);
-    });
-    if (focus) tabs[index].focus();
+/**
+ * Escenas del producto: la lista fija marca (aria-current="step") la escena que pasa por el centro de
+ * la pantalla, y cada captura aparece al entrar. Sin IntersectionObserver o con movimiento reducido,
+ * las capturas se muestran de una.
+ */
+function setupScenes() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-scene-link]")];
+  const panels = document.querySelectorAll<HTMLElement>('[id^="escena-"]');
+  const captures = document.querySelectorAll<HTMLElement>(".se-capture");
+  const showAll = () => {
+    for (const capture of captures) capture.classList.add("in");
   };
-  const current = () => tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  if (!("IntersectionObserver" in window)) return showAll();
 
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(i));
-    tab.addEventListener("keydown", (event) => {
-      const next = nextTabIndex(i, event.key, tabs.length);
-      if (next === undefined) return;
-      event.preventDefault();
-      select(next, true);
-    });
-  });
-  root.querySelector("[data-prev]")?.addEventListener("click", () => {
-    select(nextTabIndex(current(), "ArrowLeft", tabs.length) ?? 0);
-  });
-  root.querySelector("[data-next]")?.addEventListener("click", () => {
-    select(nextTabIndex(current(), "ArrowRight", tabs.length) ?? 0);
-  });
+  const mark = (key: string) => {
+    for (const link of links) {
+      if (link.dataset.sceneLink === key) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const active = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) mark(entry.target.id.replace("escena-", ""));
+      }
+    },
+    { rootMargin: "-40% 0px -55% 0px" },
+  );
+  for (const panel of panels) active.observe(panel);
+
+  if (reducedMotion) return showAll();
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in");
+        reveal.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  for (const capture of captures) reveal.observe(capture);
 }
 
 function showMessage(form: HTMLFormElement, state: "ok" | "error", text: string) {
@@ -227,5 +234,5 @@ setupDock();
 setupPause();
 setupTypewriters();
 setupConnector();
-setupModules();
+setupScenes();
 setupWaitlist();

@@ -1,18 +1,11 @@
 ---
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
-import { modules } from "../../lib/social-engine-content";
-import MockChat from "./mocks/MockChat.astro";
-import MockConnect from "./mocks/MockConnect.astro";
-import MockIdeas from "./mocks/MockIdeas.astro";
+// Muestra del producto al scrollear: siete escenas con capturas reales de la app (la del informe es
+// la pantalla de ejemplo, hasta que exista). Desde 960 px la lista de escenas queda fija a la
+// izquierda y marca la que pasa por el centro; en el celular cada escena va apilada con su texto.
+import Clock from "@lucide/astro/icons/clock";
+import { productLead, scenes } from "../../lib/social-engine-content";
 import MockReport from "./mocks/MockReport.astro";
-
-const mocks = {
-  connect: MockConnect,
-  report: MockReport,
-  chat: MockChat,
-  ideas: MockIdeas,
-};
+import SceneCapture from "./SceneCapture.astro";
 ---
 
 <section id="producto" class="se-section" aria-labelledby="producto-title">
@@ -21,166 +14,66 @@ const mocks = {
       <h2 id="producto-title" class="se-h2">
         Descubrí cómo <span class="se-grad">Social Engine</span> te muestra qué funciona
       </h2>
-      <p class="se-lead">Cuatro herramientas que trabajan sobre las métricas de tus cuentas.</p>
+      <p class="se-lead">{productLead}</p>
     </div>
 
-    <div class="se-modules se-reveal" data-modules>
-      <div class="se-stage">
-        <div class="se-stage-panels">
+    <div class="se-scenes">
+      <nav class="se-scenes-aside" aria-label="Escenas del producto">
+        <ol class="se-scene-list">
           {
-            modules.map((mod, i) => {
-              const Mock = mocks[mod.key];
-              return (
-                <div
-                  role="tabpanel"
-                  id={`panel-${mod.key}`}
-                  aria-labelledby={`tab-${mod.key}`}
-                  hidden={i !== 0}
-                  data-panel
+            scenes.map((scene, i) => (
+              <li>
+                <a
+                  class="se-scene-link"
+                  href={`#escena-${scene.key}`}
+                  data-scene-link={scene.key}
+                  aria-current={i === 0 ? "step" : undefined}
                 >
-                  <Mock />
-                </div>
-              );
-            })
+                  <span class="se-scene-name">{scene.title}</span>
+                  {/* Se repite en el panel: acá es solo visual. */}
+                  <span class="se-scene-more" aria-hidden="true">
+                    <span class="se-scene-text">{scene.text}</span>
+                    <span class="lq lq-flat lq-chip se-saves">
+                      <Clock size={16} />
+                      {scene.saves}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))
           }
-        </div>
-        <div class="se-stage-nav">
-          <button type="button" class="se-arrow" data-prev aria-label="Módulo anterior">
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <div class="se-dots" aria-hidden="true">
-            {modules.map((_, i) => <span class="se-dot" data-active={i === 0 ? "" : undefined} />)}
-          </div>
-          <button type="button" class="se-arrow" data-next aria-label="Módulo siguiente">
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+        </ol>
+      </nav>
 
-      <div class="se-tabs" role="tablist" aria-label="Módulos de Social Engine" aria-orientation="vertical">
+      <div class="se-scenes-panels">
         {
-          modules.map((mod, i) => (
-            <button
-              type="button"
-              role="tab"
-              class="se-tab"
-              id={`tab-${mod.key}`}
-              aria-controls={`panel-${mod.key}`}
-              aria-selected={i === 0 ? "true" : "false"}
-              tabindex={i === 0 ? 0 : -1}
-              data-tab
+          scenes.map((scene) => (
+            <article
+              id={`escena-${scene.key}`}
+              class="lq lq-flat lq-panel se-scene"
+              aria-labelledby={`titulo-escena-${scene.key}`}
             >
-              <span class="se-tab-title">{mod.title}</span>
-              <span class="se-tab-text">{mod.text}</span>
-            </button>
+              <div class="se-scene-copy">
+                <h3 id={`titulo-escena-${scene.key}`} class="se-scene-title">
+                  {scene.title}
+                </h3>
+                <p class="se-scene-text">{scene.text}</p>
+                <p class="se-saves-line">
+                  <Clock size={16} aria-hidden="true" />
+                  {scene.saves}
+                </p>
+              </div>
+              {scene.alt ? (
+                <SceneCapture sceneKey={scene.key} alt={scene.alt} />
+              ) : (
+                <div class="se-capture se-capture-mock">
+                  <MockReport />
+                </div>
+              )}
+            </article>
           ))
         }
       </div>
     </div>
   </div>
 </section>
-
-<style>
-  .se-modules {
-    display: grid;
-    gap: var(--space-8);
-    align-items: center;
-  }
-  @media (min-width: 960px) {
-    .se-modules {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: var(--space-12);
-    }
-  }
-  .se-stage {
-    padding: var(--space-4);
-    background: var(--surface-inset);
-    border-radius: 28px;
-  }
-  .se-stage-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-  }
-  .se-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    color: var(--ink);
-    background: var(--surface-raised);
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: transform 140ms var(--ease-out);
-  }
-  .se-arrow:active {
-    transform: scale(0.95);
-  }
-  .se-dots {
-    display: flex;
-    gap: var(--space-2);
-  }
-  .se-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--line-strong);
-  }
-  .se-dot[data-active] {
-    background: var(--accent-ink);
-  }
-  .se-tabs {
-    display: flex;
-    flex-direction: column;
-  }
-  .se-tab {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    width: 100%;
-    padding: var(--space-4) var(--space-6);
-    font: inherit;
-    color: var(--ink-muted);
-    text-align: left;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-  }
-  .se-tab::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    border-radius: 2px;
-    background: var(--line);
-  }
-  .se-tab[aria-selected="true"]::before {
-    background: linear-gradient(180deg, #ff5b2e, #e0307a 55%, #7c5cff);
-  }
-  .se-tab-title {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 24px;
-  }
-  .se-tab[aria-selected="true"] .se-tab-title {
-    color: var(--ink);
-  }
-  .se-tab-text {
-    display: none;
-    font-size: 15px;
-    line-height: 22px;
-  }
-  .se-tab[aria-selected="true"] .se-tab-text {
-    display: block;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .se-tab:hover .se-tab-title {
-      color: var(--ink);
-    }
-  }
-</style>

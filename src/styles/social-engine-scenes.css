@@ -1,0 +1,183 @@
+/*
+ * Social Engine · escenas del producto (Modules.astro y SceneCapture.astro). En el celular cada escena
+ * va apilada con su texto; desde 960 px la lista queda fija a la izquierda y el texto del panel pasa a
+ * ser solo para lectores de pantalla (la lista lo muestra al lado).
+ */
+
+.se-scenes {
+  display: grid;
+  gap: var(--space-8);
+}
+.se-scenes-aside {
+  display: none;
+}
+.se-scenes-panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Panel de vidrio por escena. */
+.se-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3);
+}
+.se-scene-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0;
+}
+.se-scene-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.se-scene-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.se-saves-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.se-saves-line svg,
+.se-saves svg {
+  flex: none;
+  color: var(--ignite);
+}
+
+/* La captura es una imagen opaca dentro del vidrio: radio 16 px y borde, no es vidrio. */
+.se-capture {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.se-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.se-capture-mock {
+  border: 0;
+  background: none;
+}
+/* Aparece al entrar en pantalla (300 ms); solo oculta con JavaScript. */
+html.js .se-capture {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 300ms var(--se-ease-out),
+    transform 300ms var(--se-ease-out);
+}
+html.js .se-capture.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Lista de escenas (escritorio). */
+.se-scene-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.se-scene-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 10px 0 10px var(--space-6);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.se-scene-link::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.se-scene-link[aria-current="step"]::before {
+  background: linear-gradient(180deg, #ff5b2e, #e0307a 55%, #7c5cff);
+}
+.se-scene-name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.se-scene-link[aria-current="step"] .se-scene-name {
+  color: var(--ink);
+}
+.se-scene-more {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.se-scene-link[aria-current="step"] .se-scene-more {
+  display: flex;
+  animation: se-fade-in 240ms var(--se-ease-out);
+}
+.se-saves {
+  min-height: 36px;
+  font-size: 13px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .se-scene-link:hover .se-scene-name {
+    color: var(--ink);
+  }
+}
+
+@media (min-width: 960px) {
+  .se-scenes {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+  .se-scenes-aside {
+    display: block;
+    position: sticky;
+    top: calc(var(--se-header-h) + 24px);
+  }
+  .se-scenes-panels {
+    gap: var(--space-6);
+  }
+  .se-scene {
+    justify-content: center;
+    min-height: 70vh;
+    padding: var(--space-6);
+  }
+  /* Desde 1280 px la barra de secciones va a la izquierda: la lista le deja aire. */
+  @media (min-width: 1280px) {
+    .se-scenes-aside {
+      padding-left: var(--space-4);
+    }
+  }
+  /* Al lado está la lista con el mismo texto: en el panel queda para lectores de pantalla. */
+  .se-scene-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
