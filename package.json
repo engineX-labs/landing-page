@@ -13,7 +13,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "capturas": "playwright test -c playwright.capturas.config.ts"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.9",

@@ -64,6 +64,82 @@ export const modules: { key: ModuleKey; title: string; text: string }[] = [
   },
 ];
 
+export type SceneKey =
+  | "conectar"
+  | "calendario"
+  | "fidel"
+  | "detalle"
+  | "ideas"
+  | "programar"
+  | "informe";
+
+export interface Scene {
+  key: SceneKey;
+  title: string;
+  text: string;
+  /** Lo que te ahorrás con esa parte del producto. */
+  saves: string;
+  /** Texto alternativo de la captura real. El informe no tiene: muestra la pantalla de ejemplo. */
+  alt?: string;
+}
+
+/** La muestra del producto al scrollear, en orden. Las capturas viven en `src/assets/capturas/`. */
+export const scenes: readonly Scene[] = [
+  {
+    key: "conectar",
+    title: "Conectás Instagram y TikTok y nos contás de tu negocio",
+    text: "Conectás una red con la autorización oficial (la otra, cuando quieras) y respondés unas preguntas cortas sobre tu negocio. Con eso Fidel sabe a quién le hablás.",
+    saves: "Te ahorrás configurar herramientas",
+    alt: "Paso «Conectá tus redes» de Social Engine, con los botones para conectar Instagram y TikTok.",
+  },
+  {
+    key: "calendario",
+    title: "Tu mes en un solo calendario",
+    text: "Lo que publicaste, lo que programaste y las ideas de Fidel, de Instagram y TikTok, en el mismo calendario.",
+    saves: "Te ahorrás tener cada cosa en otro lado",
+    alt: "Calendario del mes de Social Engine con publicaciones de Instagram y TikTok, ideas de Fidel y el chat de Fidel abierto al costado.",
+  },
+  {
+    key: "fidel",
+    title: "Le preguntás a Fidel y te responde con tus números",
+    text: "Preguntás con tus palabras. Fidel contesta con los datos de tus cuentas y te lleva a la publicación que cita.",
+    saves: "Te ahorrás horas descifrando métricas",
+    alt: "Fidel responde qué publicación funcionó mejor en el mes, con el alcance y un link a la publicación citada.",
+  },
+  {
+    key: "detalle",
+    title: "Cada publicación, comparada con tu mediana",
+    text: "Alcance, interacciones, en qué puesto quedó en el mes y la lectura de Fidel sobre por qué anduvo.",
+    saves: "Te ahorrás adivinar qué funcionó",
+    alt: "Detalle de un reel con su alcance y sus interacciones comparados con la mediana de la cuenta y el análisis de Fidel.",
+  },
+  {
+    key: "ideas",
+    title: "Ideas para la semana, con el copy listo",
+    text: "Fidel propone día, hora, formato e idea de portada, con un copy que copiás o le pedís de nuevo.",
+    saves: "Te ahorrás la hoja en blanco",
+    alt: "Idea de publicación de Fidel con el día, la hora, el formato y el copy propuesto.",
+  },
+  {
+    key: "programar",
+    title: "Programás o publicás desde el mismo lugar",
+    text: "Subís las fotos o el video, elegís Instagram o TikTok y lo dejás programado o lo publicás en el momento.",
+    saves: "Te ahorrás saltar de una app a otra",
+    alt: "Panel «Nueva publicación» con un carrusel de tres fotos para Instagram, el texto y la fecha de publicación.",
+  },
+  {
+    key: "informe",
+    title: "Informe semanal",
+    text: "Una vez por semana te llegan tus 3 mejores publicaciones, la que peor funcionó y una recomendación concreta. Por correo o por WhatsApp.",
+    saves: "Te ahorrás entrar a cada red a comparar números",
+  },
+];
+
+/** Las escenas que muestran una captura real (todas menos el informe). */
+export const CAPTURED_SCENES: readonly SceneKey[] = scenes
+  .filter((scene) => scene.alt !== undefined)
+  .map((scene) => scene.key);
+
 export const howItWorks = [
   {
     title: "Conectá tus cuentas",

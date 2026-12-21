@@ -73,6 +73,7 @@ Todas están en [`.env.example`](.env.example).
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Runtime (y aviso en build) | Upstash Redis: guarda los emails de la lista de espera y, en Vercel, limita los envíos a 5 por IP cada 10 minutos. En Vercel los carga la integración. También se aceptan `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. | vacío |
 | `VERCEL` | Build y runtime | La define Vercel. Elige el adapter de Vercel y evita guardar en disco. No se configura a mano. | vacío |
 | `HOST`, `PORT` | Runtime | Dónde escucha el servidor Node. | `localhost`, `4321` |
+| `FRONTEND_DIR` | Solo `npm run capturas` | Carpeta del repo del front de Social Engine, de donde salen las capturas de las escenas del producto. | `../frontend-social-engine` |
 
 En `dev` y `build` el `.env` se carga desde `astro.config.mjs`; `npm run preview` lo pasa con `--env-file-if-exists`. Lo que ya está definido en el entorno tiene prioridad sobre el `.env`.
 
@@ -105,6 +106,24 @@ Ese es el orden para validar antes de abrir un PR; los cuatro tienen que pasar.
   - `robots.txt`, `sitemap.xml`, `llms.txt`, las URLs absolutas y el JSON-LD.
   - Que `/social-engine`, la demo y `/api/contact` ya no existan.
   - Fidel (con el endpoint simulado).
+
+## Capturas de la app
+
+Las escenas del producto muestran capturas reales de la app, guardadas en `src/assets/capturas/`
+(`escritorio-<clave>.jpg` y `celular-<clave>.jpg`, JPEG a 2x). Cuando la app cambia, se regeneran con:
+
+```bash
+FRONTEND_DIR=../frontend-social-engine npm run capturas
+```
+
+El script (`scripts/capturas/`, con `playwright.capturas.config.ts`) levanta dos copias del front con sus
+datos de ejemplo (MSW, sin backend): una con la cuenta completa y otra en el paso «Conectá tus redes».
+Clerk se reemplaza por un stub que vive solo en `scripts/capturas/app/`, así que no hace falta ninguna
+clave y el repo del front no se toca. Completa el cuestionario del negocio con respuestas de una marca de
+ropa (como los datos de ejemplo), recorre el calendario, Fidel, el detalle de una publicación, una idea y
+«Nueva publicación», y guarda las 12 capturas. Necesita el front con sus dependencias instaladas
+(`npm ci` en esa carpeta) y conviene correrlo con la rama del front que está en producción. Después,
+mirá las imágenes antes de commitearlas.
 
 ## Cómo está pensada
 
