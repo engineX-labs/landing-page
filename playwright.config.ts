@@ -5,6 +5,7 @@ const PORT = 4330;
 export const E2E_WAITLIST_DIR = path.resolve("test-results/e2e-waitlist");
 export const E2E_WHATSAPP_NUMBER = "5491100000000";
 export const E2E_SITE_URL = "https://enginex.test";
+export const E2E_APP_URL = "https://app.enginex.test/";
 
 // Corre contra el build de producción con el adapter Node, como en un deploy real.
 export default defineConfig({
@@ -29,6 +30,7 @@ export default defineConfig({
       WAITLIST_DIR: E2E_WAITLIST_DIR,
       WHATSAPP_NUMBER: E2E_WHATSAPP_NUMBER,
       SITE_URL: E2E_SITE_URL,
+      APP_URL: E2E_APP_URL,
     },
   },
 });

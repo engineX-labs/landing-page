@@ -11,6 +11,10 @@ export const pageDescription =
 export const companyDescription =
   "engineX crea productos de software para negocios que quieren crecer. Hoy se dedica a Social Engine.";
 
+/** El botón que lleva a la app. En celular se ve solo «Probar»; el nombre accesible es el completo. */
+export const ctaLabel = "Probar Social Engine";
+export const ctaShortLabel = "Probar";
+
 export const announcement = "Social Engine está en beta privada";
 export const announcementLink = "Sumate a la lista";
 

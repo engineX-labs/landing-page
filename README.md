@@ -59,6 +59,7 @@ Todas están en [`.env.example`](.env.example).
 | --- | --- | --- | --- |
 | `SITE_URL` | Build | Dominio público (ver arriba). | vacío, o `DEFAULT_SITE_URL` |
 | `WHATSAPP_NUMBER` | Build | Número de engineX sin `+` ni espacios. Arma los links de WhatsApp de la página y de Fidel. | `5493548545450` |
+| `APP_URL` | Build | URL pública de la app (https). Destino del botón «Probar Social Engine». Si no es válida, el build avisa y usa la de por defecto. | `https://socialengine.nlabs.com.ar` |
 | `GEMINI_API_KEY` | Runtime (solo servidor) | Key de Gemini para Fidel, el asistente de IA. Sin ella el widget no aparece. En Vercel además hace falta Redis: sin Redis el asistente se apaga. | — |
 | `GEMINI_MODEL` | Runtime | Modelo de Gemini que usa Fidel. | `gemini-2.5-flash-lite` |
 | `ASSISTANT_DAILY_LIMIT` | Runtime | Tope de mensajes por día en total (contador en Redis; en memoria si no hay Redis fuera de Vercel). Es el techo del gasto. | `300` |

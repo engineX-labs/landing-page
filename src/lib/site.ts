@@ -1,3 +1,4 @@
+import { appHref } from "./app-link";
 import {
   buildWhatsappUrl,
   formatWhatsappNumber,
@@ -23,3 +24,6 @@ export const whatsappLines = [number, SECONDARY_WHATSAPP_NUMBER].map((n) => ({
   display: formatWhatsappNumber(n),
   url: buildWhatsappUrl(n),
 }));
+
+/** Destino del botón «Probar Social Engine» (variable APP_URL; por defecto, la app de producción). */
+export const appUrl = appHref(process.env.APP_URL);
