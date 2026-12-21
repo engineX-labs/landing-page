@@ -10,7 +10,6 @@ export async function outlineOf(page: Page) {
   });
 }
 
-export const LIGHT_BG = "rgb(244, 244, 242)";
 export const DARK_BG = "rgb(14, 17, 22)";
 
 /** Luminancia relativa y contraste WCAG de dos colores "rgb(r, g, b)". */

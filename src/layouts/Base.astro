@@ -1,7 +1,6 @@
 ---
-import { whatsapp } from "../lib/site";
+import { THEME_COLOR, whatsapp } from "../lib/site";
 import { buildStructuredData, serializeJsonLd } from "../lib/structured-data";
-import { THEME_COLORS, themeInitScript } from "../lib/theme";
 import "../styles/global.css";
 
 interface Props {
@@ -33,10 +32,8 @@ const jsonLd = serializeJsonLd(
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={THEME_COLORS.dark} />
-    <meta name="color-scheme" content="dark light" />
-    <!-- Fija data-theme (tema guardado o del dispositivo) antes de pintar: sin parpadeo. -->
-    <script is:inline set:html={themeInitScript} />
+    <meta name="theme-color" content={THEME_COLOR} />
+    <meta name="color-scheme" content="dark" />
     {canonical && <link rel="canonical" href={canonical} />}
     {Astro.site && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
     <link rel="icon" type="image/svg+xml" href="/brand/enginex-favicon.svg" />
