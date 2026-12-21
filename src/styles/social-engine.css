@@ -1,6 +1,6 @@
 /*
- * Social Engine · dos temas del sistema de engineX: Carbón (oscuro, el de `tokens.css`) y Papel
- * (claro, `html[data-theme="light"]`), con el movimiento de la landing de Xubio.
+ * Social Engine · tema Carbón del sistema de engineX (los tokens de `tokens.css`), con el
+ * movimiento de la landing de Xubio.
  * Solo se animan transform y opacity. Sin JS (html:not(.js)) todo el contenido se ve.
  */
 
@@ -13,55 +13,49 @@
   --se-shadow-card: none;
   --se-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --se-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Alto del encabezado fijo y lugar que ocupa la barra de secciones abajo (en escritorio, al costado). */
+  --se-header-h: 72px;
+  --se-dock-space: calc(62px + 16px + 12px);
 }
-
-html[data-theme="light"] {
-  color-scheme: light;
-  --surface: #f4f4f2;
-  --surface-raised: #ffffff;
-  --surface-inset: #ecece8;
-  --line: #dcddd8;
-  --line-strong: #80847c;
-  --ink: #0e1116;
-  --ink-muted: #5b616b;
-  --accent: var(--ignite);
-  --accent-hover: #e64a1f;
-  --accent-ink: #b83510;
-  --accent-soft: #ffe5dc;
-  --on-accent: var(--carbon);
-  --focus-ring: #b83510;
-  --success: #17793c;
-  --danger: #b4123f;
-  --glass-bg: rgb(255 255 255 / 0.74);
-  --glass-border: rgb(14 17 22 / 0.1);
-
-  /* Para texto sobre Papel: las mismas tres paradas, oscurecidas para pasar 4,5:1. */
-  --se-gradient-text: linear-gradient(90deg, #b83510, #a1124f 55%, #5a3bd6);
-  /* Papel sí lleva sombras difusas, solo en `.se-card`. */
-  --se-shadow-card: 0 10px 30px rgb(14 17 22 / 0.08);
+@media (min-width: 1280px) {
+  :root {
+    --se-dock-space: 0px;
+  }
+}
+body {
+  padding-bottom: var(--se-dock-space);
+}
+/* Ni las anclas ni el foco quedan tapados por el encabezado o la barra de secciones fijos.
+   scroll-padding vale para los dos (al tabular el navegador lleva el foco al borde); scroll-margin solo
+   para las anclas, y se sumaría: por eso va en 0. */
+html {
+  scroll-padding-top: calc(var(--se-header-h) + 16px);
+  scroll-padding-bottom: calc(var(--se-dock-space) + 8px);
+}
+[id] {
+  scroll-margin-top: 0;
 }
 
 .ex-btn {
   border-radius: var(--radius-pill);
 }
 
-/* Tipografía fluida, centrada, de peso medio (la de Xubio, en Plus Jakarta Sans). */
+/* Títulos en Plus Jakarta Sans 800, apretados (sección 7.1 del diseño). */
 .se-h1,
 .se-h2 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   text-align: center;
   text-wrap: balance;
 }
 .se-h1 {
-  font-size: clamp(36px, 4.2vw, 56px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(38px, 5.6vw, 68px);
+  line-height: 1.04;
 }
 .se-h2 {
   font-size: clamp(26px, 3vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
 .se-lead {
   max-width: 60ch;
@@ -88,7 +82,7 @@ html[data-theme="light"] {
 }
 .se-section {
   position: relative;
-  padding-block: clamp(64px, 9vw, 112px);
+  padding-block: clamp(40px, 8vw, 112px);
 }
 .se-head {
   display: flex;
@@ -142,155 +136,56 @@ html[data-theme="light"] {
   outline-color: var(--ignite);
 }
 
-/* Navbar en píldora, flotante, de vidrio claro */
+/* Encabezado fijo, sin barra: logo y botones flotan; un fundido arriba los separa del contenido. */
 .se-nav-wrap {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 50;
-  padding: 12px var(--space-4) 0;
+  padding: 12px var(--space-4);
+}
+/* Fundido de borde: sólido detrás del encabezado y 24px de transición. Arriba de todo no hay nada
+   debajo que tapar y se ve la aurora; aparece al scrollear (data-scrolled lo pone el script). */
+.se-nav-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  background: linear-gradient(var(--surface) calc(100% - 24px), transparent);
+  pointer-events: none;
+  transition: opacity 200ms var(--se-ease-out);
+}
+html.js .se-nav-wrap:not([data-scrolled])::before {
+  opacity: 0;
 }
 .se-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  max-width: 1040px;
+  max-width: 1200px;
+  height: 48px;
   margin-inline: auto;
-  padding: 8px 8px 8px 20px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
 }
-@supports (backdrop-filter: blur(1px)) {
-  .se-nav {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px) saturate(140%);
+.se-nav-whatsapp {
+  display: none;
+}
+@media (min-width: 768px) {
+  .se-nav-whatsapp {
+    display: inline-flex;
+  }
+}
+.se-cta-rest {
+  display: none;
+}
+@media (min-width: 640px) {
+  .se-cta-rest {
+    display: inline;
   }
 }
 .se-nav-actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-.se-nav-links {
-  display: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  gap: var(--space-1);
-}
-@media (min-width: 768px) {
-  .se-nav-links {
-    display: flex;
-  }
-}
-.se-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-pill);
-  color: var(--ink-muted);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-/* Hero */
-.se-hero {
-  position: relative;
-  padding-top: clamp(40px, 6vw, 72px);
-  padding-bottom: clamp(48px, 7vw, 96px);
-  overflow: clip;
-}
-.se-hero-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-6);
-}
-/* Sobre la aurora el gris del sistema no llega a 4,5:1 en todos los puntos: ahí va la tinta. */
-.se-hero .se-lead,
-.se-hero .se-eyebrow {
-  color: var(--ink);
-}
-.se-rotator {
-  display: inline-grid;
-  vertical-align: bottom;
-}
-.se-rotator > span {
-  grid-area: 1 / 1;
-  text-align: center;
-  white-space: nowrap;
-  opacity: 0;
-  animation: se-word 10s cubic-bezier(0.6, 0.05, 0.3, 1) infinite;
-  animation-delay: calc(var(--i) * 2.5s);
-}
-.se-hero-stage {
-  position: relative;
-  z-index: 1;
-  max-width: 1040px;
-  margin: clamp(40px, 6vw, 64px) auto 0;
-}
-.se-float {
-  position: absolute;
-  display: none;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  font-size: 14px;
-  animation: se-lift 6s ease-in-out infinite;
-}
-@media (min-width: 900px) {
-  .se-float {
-    display: flex;
-  }
-}
-.se-float-a {
-  top: -28px;
-  right: 7%;
-}
-.se-float-b {
-  bottom: -28px;
-  left: 6%;
-  animation-delay: -3s;
-}
-
-/* Fondo aurora: manchas de color que derivan muy lento. */
-.se-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(#000 55%, transparent);
-}
-.se-aurora span {
-  position: absolute;
-  width: 640px;
-  height: 640px;
-  border-radius: 50%;
-}
-.se-aurora span:nth-child(1) {
-  top: -260px;
-  left: 4%;
-  background: radial-gradient(closest-side, rgb(255 91 46 / 0.26), transparent);
-  animation: se-drift-a 22s ease-in-out infinite;
-}
-.se-aurora span:nth-child(2) {
-  top: -200px;
-  right: 2%;
-  background: radial-gradient(closest-side, rgb(124 92 255 / 0.2), transparent);
-  animation: se-drift-b 28s ease-in-out infinite;
-}
-.se-aurora span:nth-child(3) {
-  top: -80px;
-  left: 34%;
-  background: radial-gradient(closest-side, rgb(224 48 122 / 0.16), transparent);
-  animation: se-drift-a 34s ease-in-out infinite reverse;
 }
 /* El !important le gana al shorthand `animation` de cada regla, que reinicia el estado a running. */
 .is-paused,

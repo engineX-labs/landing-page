@@ -57,6 +57,19 @@ test.describe("Fidel", () => {
     await expect(toggle).toBeFocused();
   });
 
+  test("en el celular el botón de Fidel queda arriba de la barra de secciones", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stubAssistant(page, ok);
+    await page.goto(path);
+    const toggle = page.getByRole("button", { name: "Preguntale a Fidel" });
+    await expect(toggle).toBeVisible();
+    const launcher = await toggle.boundingBox();
+    const dock = await page.getByRole("navigation", { name: "Secciones" }).boundingBox();
+    expect((launcher?.y ?? 0) + (launcher?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) - 8);
+  });
+
   test("las preguntas sugeridas envían la consulta", async ({ page }) => {
     await stubAssistant(page, ok);
     await page.goto(path);
@@ -206,6 +219,26 @@ test("con movimiento reducido el panel no se desplaza", async ({ browser }) => {
     .evaluate((el) => getComputedStyle(el).transform);
   expect(transform).toBe("none");
   await context.close();
+});
+
+test("en el celular, con la conversación larga, el panel entra entero debajo del encabezado", async ({
+  page,
+}) => {
+  await stubAssistant(page, ok);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path);
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await page.getByRole("button", { name: "Preguntale a Fidel" }).click();
+  const panel = page.locator(".assistant-panel");
+  await expect(panel).toBeVisible();
+  await panel.locator(".assistant-log").evaluate((log) => {
+    const long = document.createElement("div");
+    long.style.height = "3000px";
+    log.append(long);
+  });
+  const box = await panel.boundingBox();
+  const header = await page.locator(".se-nav-wrap").boundingBox();
+  expect(box?.y ?? 0).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
 });
 
 test.describe("sin key de Gemini (como el servidor de pruebas)", () => {

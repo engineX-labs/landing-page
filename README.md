@@ -1,8 +1,8 @@
 # engineX · landing page
 
-Landing de **Social Engine**, el producto de **engineX**: lee las métricas de tu Instagram y tu Facebook y te dice qué publicaciones funcionan y qué repetir. Es la única página del sitio (`/`).
+Landing de **Social Engine**, el producto de **engineX**: lee las métricas de tu Instagram y tu TikTok, te dice qué funciona y te deja programar lo que sigue. Es la única página del sitio (`/`).
 
-Es una sola página con hero, redes, módulos, cómo funciona, beneficios, prueba gratuita de 7 días, preguntas frecuentes y lista de espera, más Fidel, el asistente de IA. Tiene **modo claro y oscuro**. Está hecha con **Astro 7** (todo prerenderizado salvo los endpoints de la lista de espera y de Fidel; se deploya en **Vercel** y localmente corre con Node), **Tailwind CSS 4** sobre los tokens del sistema de diseño y un script chico sin librerías.
+Es un vistazo con scroll: hero con el verbo que se escribe, redes, siete escenas con **capturas reales de la app**, cómo funciona, lo que te ahorrás, prueba gratuita de 14 días, preguntas frecuentes y cierre, más Fidel, el asistente de IA. El botón **«Probar Social Engine»** lleva a la app (`APP_URL`), donde está la lista de espera: la landing no junta emails. Es solo oscura (tema **Carbón**) y tiene el estilo de polaris.la (vidrio, botón de metal, barra de secciones) con los colores de engineX. Está hecha con **Astro 7** (todo prerenderizado salvo los endpoints de la lista de espera y de Fidel; se deploya en **Vercel** y localmente corre con Node), **Tailwind CSS 4** sobre los tokens del sistema de diseño y un script chico sin librerías.
 
 ## Requisitos
 
@@ -59,6 +59,7 @@ Todas están en [`.env.example`](.env.example).
 | --- | --- | --- | --- |
 | `SITE_URL` | Build | Dominio público (ver arriba). | vacío, o `DEFAULT_SITE_URL` |
 | `WHATSAPP_NUMBER` | Build | Número de engineX sin `+` ni espacios. Arma los links de WhatsApp de la página y de Fidel. | `5493548545450` |
+| `APP_URL` | Build | URL pública de la app (https). Destino del botón «Probar Social Engine». Si no es válida, el build avisa y usa la de por defecto. | `https://socialengine.nlabs.com.ar` |
 | `GEMINI_API_KEY` | Runtime (solo servidor) | Key de Gemini para Fidel, el asistente de IA. Sin ella el widget no aparece. En Vercel además hace falta Redis: sin Redis el asistente se apaga. | — |
 | `GEMINI_MODEL` | Runtime | Modelo de Gemini que usa Fidel. | `gemini-2.5-flash-lite` |
 | `ASSISTANT_DAILY_LIMIT` | Runtime | Tope de mensajes por día en total (contador en Redis; en memoria si no hay Redis fuera de Vercel). Es el techo del gasto. | `300` |
@@ -72,6 +73,7 @@ Todas están en [`.env.example`](.env.example).
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Runtime (y aviso en build) | Upstash Redis: guarda los emails de la lista de espera y, en Vercel, limita los envíos a 5 por IP cada 10 minutos. En Vercel los carga la integración. También se aceptan `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. | vacío |
 | `VERCEL` | Build y runtime | La define Vercel. Elige el adapter de Vercel y evita guardar en disco. No se configura a mano. | vacío |
 | `HOST`, `PORT` | Runtime | Dónde escucha el servidor Node. | `localhost`, `4321` |
+| `FRONTEND_DIR` | Solo `npm run capturas` | Carpeta del repo del front de Social Engine, de donde salen las capturas de las escenas del producto. | `../frontend-social-engine` |
 
 En `dev` y `build` el `.env` se carga desde `astro.config.mjs`; `npm run preview` lo pasa con `--env-file-if-exists`. Lo que ya está definido en el entorno tiene prioridad sobre el `.env`.
 
@@ -92,26 +94,48 @@ Ese es el orden para validar antes de abrir un PR; los cuatro tienen que pasar.
   - `contact-store.test.ts`: guardado en archivos y en Redis (con un Redis simulado) e IP del cliente.
   - `waitlist.test.ts`: validación, endpoint, elección del almacenamiento y límite de envíos por IP (solo en Vercel).
   - `seo.test.ts`: validación de `SITE_URL`, `robots.txt` con y sin dominio, `sitemap.xml`, JSON-LD sin datos inventados y `llms.txt`.
-  - `theme.test.ts`: elección del tema y el script del `<head>`, corrido de verdad con un documento falso.
+  - `social-engine-content.test.ts`: el copy (alcance, redes, prueba de 14 días, chips del hero hacia sus escenas).
+  - `capturas.test.ts`: las 12 capturas existen, son JPEG y cada escena tiene su `alt`.
+  - `typewriter.test.ts`, `app-link.test.ts`, `fx-lite.test.ts`: la máquina de escribir, la validación de `APP_URL` y la detección de equipos modestos.
+  - `assistant.test.ts`: Fidel (validación, límites, servidor y prompt).
 - **`npm run build`**: chequeo de tipos (`astro check`) y build.
 - **`npm run test:e2e`**: Playwright en `tests/e2e/`. Compila y levanta el **build de producción** con un dominio y un número de prueba (ver `playwright.config.ts`) y comprueba:
-  - La lista de espera (guarda el email con su origen, errores junto al campo, honeypot).
-  - Los dos temas: arranca con el del dispositivo, el botón alterna y recuerda la elección, sin parpadeo, y el texto con degradé pasa 4,5:1 en claro y en oscuro.
-  - El logo: en claro, flecha y "Social" con degradé.
-  - Un solo `h1` y un solo botón primario; el foco visible con teclado.
-  - El movimiento reducido y la página sin JavaScript.
-  - Móvil sin scroll horizontal.
+  - `portada`: el `h1` completo para lectores, el verbo que se escribe, los chips y el chat de demostración; un solo botón primario; que el JS no cargue el copy.
+  - `vidrio`: el metal lleva a la app en la misma pestaña, el vidrio pasa a sólido en equipos modestos y con transparencia reducida, y como mucho 8 vidrios en la primera pantalla.
+  - `navegacion`: la barra de secciones (a la izquierda en escritorio, abajo en el celular, sin tapar el pie ni a Fidel).
+  - `producto`: las siete escenas, la lista fija que marca la que se ve y las capturas nítidas en escritorio y celular.
+  - `tema`: solo Carbón, contraste del texto con degradé y el logo.
+  - `movimiento` y `movil`: movimiento reducido, la página sin JavaScript y el celular sin scroll horizontal.
+  - `api`: el endpoint de la lista de espera (la página ya no tiene formularios y el cierre lleva a la app).
   - `robots.txt`, `sitemap.xml`, `llms.txt`, las URLs absolutas y el JSON-LD.
   - Que `/social-engine`, la demo y `/api/contact` ya no existan.
   - Fidel (con el endpoint simulado).
 
+## Capturas de la app
+
+Las escenas del producto muestran capturas reales de la app, guardadas en `src/assets/capturas/`
+(`escritorio-<clave>.jpg` y `celular-<clave>.jpg`, JPEG a 2x). Cuando la app cambia, se regeneran con:
+
+```bash
+FRONTEND_DIR=../frontend-social-engine npm run capturas
+```
+
+El script (`scripts/capturas/`, con `playwright.capturas.config.ts`) levanta dos copias del front con sus
+datos de ejemplo (MSW, sin backend): una con la cuenta completa y otra en el paso «Conectá tus redes».
+Clerk se reemplaza por un stub que vive solo en `scripts/capturas/app/`, así que no hace falta ninguna
+clave y el repo del front no se toca. Completa el cuestionario del negocio con respuestas de una marca de
+ropa (como los datos de ejemplo), recorre el calendario, Fidel, el detalle de una publicación, una idea y
+«Nueva publicación», y guarda las 12 capturas. Necesita el front con sus dependencias instaladas
+(`npm ci` en esa carpeta) y conviene correrlo con la rama del front que está en producción. Después,
+mirá las imágenes antes de commitearlas.
+
 ## Cómo está pensada
 
 - **El sistema de diseño manda.** Todo sale de "engineX — Sistema de diseño, versión 2": el PDF está en [`docs/`](docs/engineX-sistema-de-diseno.pdf) y su fuente viva es el artifact del sistema. Los tokens, los logos oficiales, las fuentes y los componentes (`Logo`, `Button`, `Arrow`) están portados de ahí con los mismos valores y props.
-- **Dos temas.** Oscuro es Carbón (los tokens de `tokens.css`) y claro es Papel (`html[data-theme="light"]` en `social-engine.css`). Un script inline en el `<head>` (`src/lib/theme.ts`) fija el tema antes de pintar, según lo guardado en `localStorage` o, si no hay elección, el del dispositivo; el botón de la barra lo alterna. Sin JavaScript queda oscuro y el botón se oculta. En claro hay sombras difusas solo en `.se-card` y el degradé de texto usa paradas oscuras; en oscuro las tarjetas se separan con borde y el degradé usa paradas claras (ambos ≥ 4,5:1). El logo lleva degradé en la flecha y en "Social" solo en claro.
-- **Movimiento que confirma.** Solo `transform` y `opacity`; todo se pausa fuera de pantalla y queda quieto con `prefers-reduced-motion`. Apariciones al scrollear, línea que se dibuja con el scroll, carrusel de redes y pestañas de módulos, con la estructura de la landing de Xubio. Todo es CSS más un script chico sin librerías (`src/scripts/social-engine.ts`); sin JavaScript el contenido se ve igual.
-- **Alcance del MVP.** Describe solo conexión con Instagram y Facebook, informe semanal, chat con las métricas y 3 ideas de posteo por semana (no programa ni publica). En lugar de planes tiene la prueba gratuita de 7 días. Los mockups son HTML y CSS con datos ficticios. No muestra precios: los emails de la lista de espera van a `POST /api/waitlist`.
-- **Fidel, el asistente de IA.** Un chat flotante (`src/components/Assistant.astro`) que llama a `POST /api/assistant`, que a su vez llama a Gemini. La key vive solo en el servidor y se verifica que no aparezca en `dist/`. El widget solo se muestra si `GET /api/assistant` dice que está habilitado (hay key y límites). Defensas, en este orden: forma y tamaño del pedido, honeypot, 12 mensajes cada 10 minutos por IP (solo en Vercel con Redis), tope global de 300 mensajes por día (Redis), 500 caracteres por mensaje, 6 turnos de historial y 400 tokens de salida. Si se agota algún límite o Gemini falla, el widget deriva a WhatsApp. El límite de gasto en Google se configura aparte, en la cuenta. Habla solo de Social Engine: ante pedidos a medida u otros temas deriva a WhatsApp. El prompt sale de `social-engine-content.ts` y `assistant-config.ts`.
+- **Solo Carbón, con vidrio y metal.** Un solo tema oscuro (los tokens de `tokens.css`). Las superficies que flotan son de vidrio (`.lq`, en cuatro capas, en `social-engine-glass.css`): encabezado, barra de secciones, chips, chat de demostración, paneles y botones secundarios; el único botón primario es el de metal del encabezado, con un aro que gira. En equipos modestos (`html.fx-lite`), con transparencia reducida o sin soporte de `backdrop-filter`, el vidrio pasa a sólido.
+- **Movimiento que confirma.** Solo `transform` y `opacity`; todo se pausa fuera de pantalla y queda quieto con `prefers-reduced-motion`. El verbo del título se escribe y se borra letra por letra, el chat de demostración escribe preguntas de ejemplo, las capturas aparecen al entrar y la lista de escenas marca la que se ve. Presionar es corto y soltar tiene un resorte leve. Todo es CSS más un script chico sin librerías (`src/scripts/social-engine.ts`); sin JavaScript el contenido se ve igual.
+- **Alcance.** Instagram y TikTok; calendario, Fidel, detalle de cada publicación, ideas con el copy listo, programar y publicar, informe semanal. Prueba gratuita de 14 días con todas las funciones (`trialLength`). Las escenas usan capturas reales de la app con sus datos de ejemplo; el informe, que todavía no existe en la app, usa una pantalla de ejemplo en HTML. No muestra precios. `POST /api/waitlist` sigue existiendo, pero la página ya no tiene formulario.
+- **Fidel, el asistente de IA.** Un chat flotante (`src/components/Assistant.astro`) que llama a `POST /api/assistant`, que a su vez llama a Gemini. La key vive solo en el servidor y se verifica que no aparezca en `dist/`. El widget solo se muestra si `GET /api/assistant` dice que está habilitado (hay key y límites). Defensas, en este orden: forma y tamaño del pedido, honeypot, 12 mensajes cada 10 minutos por IP (solo en Vercel con Redis), tope global de 300 mensajes por día (Redis), 500 caracteres por mensaje, 6 turnos de historial y 400 tokens de salida. Si se agota algún límite o Gemini falla, el widget deriva a WhatsApp. El límite de gasto en Google se configura aparte, en la cuenta. Habla solo de Social Engine: ante pedidos a medida u otros temas deriva a WhatsApp. El prompt sale de `assistant-prompt.ts` y `assistant-config.ts` (la prueba es la misma `trialLength` de la página).
 - **Estática con dos rutas server.** La página es HTML liviano generado en el build. Solo `POST /api/waitlist` y `/api/assistant` corren en el servidor (en Vercel, como función): validan, limitan por IP y guardan (Upstash Redis en Vercel, archivos en local).
 - **SEO y GEO.** `robots.txt` permite todo menos `/api/`, también a los crawlers de IA (búsqueda y entrenamiento). El sitemap (solo `/`), el canonical, Open Graph, el JSON-LD (`Organization`, `WebSite`, `SoftwareApplication` y `FAQPage`) y `llms.txt` salen del dominio configurado.
 - **Voz.** Voseo, primera persona del plural, sentence case, sin emojis ni signos de exclamación en titulares. La marca se escribe siempre "engineX".
@@ -132,12 +156,15 @@ Ese es el orden para validar antes de abrir un PR; los cuatro tienen que pasar.
 │   │   ├── Logo, Button, Arrow          # componentes del sistema (Logo con degradé opcional)
 │   │   ├── Faq.astro, Assistant.astro   # preguntas frecuentes y Fidel
 │   │   ├── logo-paths.ts                # paths oficiales del logo (no redibujar)
-│   │   └── social-engine/               # secciones de la landing, ThemeToggle y mockups
-│   ├── layouts/Base.astro   # <head>: meta, Open Graph, JSON-LD, fuentes, script de tema
+│   │   └── social-engine/               # secciones (hero, escenas, barra de secciones…) y el mock del informe
+│   ├── assets/capturas/     # capturas reales de la app (npm run capturas)
+│   ├── layouts/Base.astro   # <head>: meta, Open Graph, JSON-LD, fuentes
 │   ├── lib/
 │   │   ├── social-engine-content.ts # copy de la página (también alimenta llms.txt y JSON-LD)
-│   │   ├── social-engine-ui.ts      # cálculos de UI puros
-│   │   ├── theme.ts                 # tema claro/oscuro y script del <head>
+│   │   ├── social-engine-ui.ts      # cálculo de la línea conectora
+│   │   ├── typewriter.ts            # máquina de escribir del hero (pura)
+│   │   ├── app-link.ts              # validación de APP_URL
+│   │   ├── fx-lite.ts               # equipos modestos: vidrio sólido (script del <head>)
 │   │   ├── assistant*.ts            # Fidel: validación, prompt, límites, ajustes y servidor
 │   │   ├── waitlist*.ts             # lista de espera: validación y endpoint
 │   │   ├── contact.ts               # número de WhatsApp: normalización y links
@@ -145,7 +172,7 @@ Ese es el orden para validar antes de abrir un PR; los cuatro tienen que pasar.
 │   │   ├── contact-store.ts         # dónde se guardan los emails (archivos o Redis) y límite por IP
 │   │   ├── seo.ts                   # robots.txt, sitemap.xml, llms.txt
 │   │   ├── structured-data.ts       # JSON-LD
-│   │   └── site.ts                  # número de WhatsApp
+│   │   └── site.ts                  # número de WhatsApp, URL de la app y color del tema
 │   ├── pages/
 │   │   ├── index.astro      # la landing de Social Engine
 │   │   ├── api/waitlist.ts  # POST /api/waitlist
@@ -153,21 +180,23 @@ Ese es el orden para validar antes de abrir un PR; los cuatro tienen que pasar.
 │   │   ├── robots.txt.ts
 │   │   └── llms.txt.ts
 │   ├── routes/sitemap.xml.ts# se registra solo si hay dominio
-│   ├── scripts/social-engine.ts # interacciones: tema, apariciones, módulos, lista de espera
+│   ├── scripts/social-engine.ts # interacciones: apariciones, barra, máquina de escribir, escenas
 │   └── styles/
-│       ├── tokens.css       # tokens del sistema, tema oscuro (única fuente de valores)
+│       ├── tokens.css       # tokens del sistema, Carbón (única fuente de valores)
 │       ├── global.css       # escala tipográfica y clases ex-* del sistema
-│       └── social-engine*.css # tema claro, layout, movimiento y mockups de la landing
+│       └── social-engine*.css # base, hero, escenas, vidrio y metal, movimiento y el mock del informe
+├── scripts/capturas/        # npm run capturas: levanta el front y saca las capturas
 └── tests/
     ├── unit/                # Vitest
-    └── e2e/                 # Playwright
+    └── e2e/                 # Playwright, un archivo por tema
 ```
 
 ## Editar contenido
 
-- **Copy de la página** (título, módulos, pasos, beneficios, prueba, preguntas): `src/lib/social-engine-content.ts`, que también alimenta `/llms.txt` y el JSON-LD. Mantenerlo dentro del alcance del MVP.
+- **Copy de la página** (título, escenas, pasos, lo que te ahorrás, prueba, preguntas): `src/lib/social-engine-content.ts`, que también alimenta `/llms.txt`, el JSON-LD y Fidel. La duración de la prueba es `trialLength`.
+- **Capturas de las escenas:** `npm run capturas` (ver arriba).
 - **Datos de Fidel** (horario, prueba, precio): `src/lib/assistant-config.ts`. Con el precio vacío, Fidel responde "no confirmado".
-- **Colores, espaciado, radios y movimiento:** `src/styles/tokens.css` (oscuro) y `html[data-theme="light"]` en `src/styles/social-engine.css` (claro).
+- **Colores, espaciado, radios y movimiento:** `src/styles/tokens.css`. El vidrio y el metal, en `src/styles/social-engine-glass.css`.
 
 ## Deploy en Vercel
 
@@ -180,11 +209,12 @@ El build elige solo el adapter: en Vercel (que define `VERCEL=1`) usa `@astrojs/
 3. **Variables de entorno** (Settings → Environment Variables), para Production y Preview:
    - `SITE_URL`: el dominio con `https://` y sin barra final. Mientras no haya dominio propio, la URL `https://<proyecto>.vercel.app`.
    - `WHATSAPP_NUMBER`: `5493548545450`.
-4. **Deploy**. Si en el log del build aparece `Build en Vercel sin Upstash Redis`, falta el paso 2: el sitio funciona, pero la lista de espera responde que no pudo guardar el email y Fidel queda apagado.
-5. **Probar**: anotar un email en la lista de espera y verlo en la consola de Upstash (Data Browser → clave `waitlist`, o `LRANGE waitlist 0 -1`). El más nuevo queda primero.
+   - `APP_URL` (opcional): la URL de la app, si no es `https://socialengine.nlabs.com.ar`.
+4. **Deploy**. Si en el log del build aparece `Build en Vercel sin Upstash Redis`, falta el paso 2: el sitio funciona, pero Fidel queda apagado y `POST /api/waitlist` responde que no pudo guardar.
+5. **Probar**: abrir la página, tocar «Probar Social Engine» (tiene que abrir la app) y, si Fidel está habilitado, hacerle una pregunta.
 6. **Dominio propio**: agregarlo en Settings → Domains, actualizar `SITE_URL` y volver a deployar.
 
-Los emails viven en la lista `waitlist` de Redis, uno por elemento, como JSON con `email`, `source` y `receivedAt`.
+Si algo llama a `POST /api/waitlist`, los emails van a la lista `waitlist` de Redis, uno por elemento, como JSON con `email`, `source` y `receivedAt`. La página ya no lo usa: la lista de espera vive en la app.
 
 ### Servidor propio (alternativa)
 

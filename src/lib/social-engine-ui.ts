@@ -19,12 +19,15 @@ export function connectorOffset({ top, height, viewport, reducedMotion }: Connec
   return 1 - Math.min(1, Math.max(0, progress));
 }
 
-const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-
-/** Pestaña que corresponde a una tecla (flechas, Home y End), o undefined si no es de navegación. */
-export function nextTabIndex(current: number, key: string, count: number): number | undefined {
-  if (key === "Home") return 0;
-  if (key === "End") return count - 1;
-  const step = STEP[key];
-  return step === undefined ? undefined : (current + step + count) % count;
+/**
+ * Índice de la última sección cuyo borde superior ya pasó la línea (px desde arriba de la pantalla), o
+ * -1 si ninguna llegó. La marca sale de dónde está la página y no de qué cruzó una franja, así no queda
+ * vieja después de un salto ni dentro de contenido que no está en la lista.
+ */
+export function currentSection(tops: readonly number[], line: number): number {
+  let current = -1;
+  tops.forEach((top, i) => {
+    if (top <= line) current = i;
+  });
+  return current;
 }

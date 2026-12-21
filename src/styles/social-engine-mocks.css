@@ -1,6 +1,6 @@
 /*
- * Mockups del producto de Social Engine (HTML y CSS, sin capturas). Todos los números son de
- * ejemplo y positivos. Colores: solo tokens del tema Papel y el degradé de la marca.
+ * Pantalla de ejemplo del informe semanal (HTML y CSS): la única escena sin captura real hasta que
+ * el informe exista en la app. Los números son de ejemplo. Colores: solo tokens y el degradé de la marca.
  */
 
 .mk-window {
@@ -49,13 +49,6 @@
 .mk-between {
   justify-content: space-between;
 }
-.mk-grow {
-  flex: 1;
-  min-width: 0;
-}
-.mk-right {
-  text-align: right;
-}
 .mk-stack {
   display: flex;
   flex-direction: column;
@@ -76,37 +69,6 @@
   background: var(--surface-inset);
   border-radius: var(--radius-md);
 }
-.mk-card.mk-row {
-  flex-direction: row;
-}
-.mk-pill,
-.mk-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.mk-pill-on,
-.mk-btn-on {
-  border-color: transparent;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.mk-btn {
-  padding: 8px 14px;
-  font-size: 13px;
-}
-.mk-btn-on {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-}
 .mk-net {
   display: inline-flex;
   align-items: center;
@@ -119,33 +81,4 @@
   font-size: 11px;
   font-weight: 500;
   color: var(--ink);
-}
-.mk-avatar {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--se-gradient);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--carbon);
-}
-.mk-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mk-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
 }

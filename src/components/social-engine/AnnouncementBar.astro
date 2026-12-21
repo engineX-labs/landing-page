@@ -1,8 +1,9 @@
 ---
+import { appUrl } from "../../lib/site";
 import { announcement, announcementLink } from "../../lib/social-engine-content";
 ---
 
-<div class="se-announce">
+<aside class="se-announce" aria-label="Novedades">
   <span>{announcement}</span>
-  <a href="#lista">{announcementLink}</a>
-</div>
+  <a href={appUrl}>{announcementLink}</a>
+</aside>

@@ -1,0 +1,63 @@
+---
+// Captura real de la app para una escena: la de escritorio desde 640 px (en tableta la de celular
+// ocuparía más de una pantalla) y la de celular debajo, en WebP con srcset. Los JPG salen de `npm run capturas` (ver README); si falta uno, el build falla.
+import { getImage } from "astro:assets";
+import type { SceneKey } from "../../lib/social-engine-content";
+
+interface Props {
+  sceneKey: SceneKey;
+  alt: string;
+}
+
+const { sceneKey, alt } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/capturas/*.jpg", {
+  eager: true,
+});
+
+function capture(kind: "escritorio" | "celular"): ImageMetadata {
+  const name = `${kind}-${sceneKey}.jpg`;
+  const file = files[`../../assets/capturas/${name}`];
+  if (!file) {
+    throw new Error(`Falta src/assets/capturas/${name}: correr npm run capturas (ver README).`);
+  }
+  return file.default;
+}
+
+const desktop = capture("escritorio");
+const phone = capture("celular");
+
+const [desktopSet, phoneSet, phoneImg] = await Promise.all([
+  getImage({ src: desktop, widths: [960, 1600], format: "webp" }),
+  getImage({ src: phone, widths: [430, 860], format: "webp" }),
+  getImage({ src: phone, width: 430, format: "jpg" }),
+]);
+---
+
+<div class="se-capture">
+  <picture>
+    <source
+      media="(min-width: 640px)"
+      type="image/webp"
+      srcset={desktopSet.srcSet.attribute}
+      sizes="(min-width: 1280px) 720px, (min-width: 960px) 60vw, calc(100vw - 64px)"
+      width={desktop.width}
+      height={desktop.height}
+    />
+    <source
+      type="image/webp"
+      srcset={phoneSet.srcSet.attribute}
+      sizes="calc(100vw - 32px)"
+      width={phone.width}
+      height={phone.height}
+    />
+    <img
+      src={phoneImg.src}
+      alt={alt}
+      width={phone.width}
+      height={phone.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+</div>

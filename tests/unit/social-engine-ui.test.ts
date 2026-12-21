@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectorOffset, nextTabIndex } from "../../src/lib/social-engine-ui";
+import { connectorOffset, currentSection } from "../../src/lib/social-engine-ui";
 
 describe("connectorOffset", () => {
   const viewport = 800;
@@ -26,22 +26,20 @@ describe("connectorOffset", () => {
   });
 });
 
-describe("nextTabIndex", () => {
-  it("las flechas avanzan y retroceden, y dan la vuelta en los extremos", () => {
-    expect(nextTabIndex(0, "ArrowDown", 7)).toBe(1);
-    expect(nextTabIndex(0, "ArrowRight", 7)).toBe(1);
-    expect(nextTabIndex(3, "ArrowUp", 7)).toBe(2);
-    expect(nextTabIndex(0, "ArrowLeft", 7)).toBe(6);
-    expect(nextTabIndex(6, "ArrowDown", 7)).toBe(0);
+describe("currentSection", () => {
+  it("es la última sección cuyo borde superior ya pasó la línea", () => {
+    expect(currentSection([-900, -200, 300, 1200], 422)).toBe(2);
   });
 
-  it("Home y End van al primero y al último", () => {
-    expect(nextTabIndex(3, "Home", 7)).toBe(0);
-    expect(nextTabIndex(3, "End", 7)).toBe(6);
+  it("antes de la primera sección no hay ninguna (-1)", () => {
+    expect(currentSection([500, 1500], 422)).toBe(-1);
   });
 
-  it("cualquier otra tecla no mueve la selección", () => {
-    expect(nextTabIndex(3, "Enter", 7)).toBeUndefined();
-    expect(nextTabIndex(3, "a", 7)).toBeUndefined();
+  it("después de la última, sigue la última aunque haya contenido no listado debajo", () => {
+    expect(currentSection([-5000, -3000, -800], 422)).toBe(2);
+  });
+
+  it("una sección justo en la línea cuenta como pasada", () => {
+    expect(currentSection([-100, 422], 422)).toBe(1);
   });
 });

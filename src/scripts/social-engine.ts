@@ -1,14 +1,14 @@
-// Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y fetch.
-import { connectorOffset, nextTabIndex } from "../lib/social-engine-ui";
+// Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y setTimeout.
+
+import { connectorOffset, currentSection } from "../lib/social-engine-ui";
 import {
-  isTheme,
-  otherTheme,
-  resolveTheme,
-  THEME_COLORS,
-  THEME_STORAGE_KEY,
-  type Theme,
-} from "../lib/theme";
-import { validateWaitlistEmail, type WaitlistResponseBody } from "../lib/waitlist";
+  DEMO_TIMING,
+  HERO_TIMING,
+  initialTypewriterState,
+  type TypewriterTiming,
+  typewriterStep,
+  typewriterText,
+} from "../lib/typewriter";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -32,7 +32,7 @@ function setupReveal() {
   for (const el of targets) observer.observe(el);
 }
 
-/** Pausa las animaciones infinitas (aurora, carrusel, tarjetas) mientras no se ven. */
+/** Pausa las animaciones infinitas (aurora y la máquina de escribir del hero) mientras no se ven. */
 function setupPause() {
   if (!("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver((entries) => {
@@ -41,178 +41,147 @@ function setupPause() {
   for (const el of document.querySelectorAll("[data-pausable]")) observer.observe(el);
 }
 
+/**
+ * Escribe, sostiene y borra las palabras en `el`, letra por letra. Mientras su sección está fuera de
+ * pantalla (`is-paused`) espera sin avanzar. Con movimiento reducido no arranca: queda la primera.
+ */
+function startTypewriter(el: HTMLElement, words: readonly string[], timing: TypewriterTiming) {
+  if (reducedMotion || words.length === 0) return;
+  const section = el.closest("[data-pausable]");
+  let state = initialTypewriterState(words);
+  const tick = () => {
+    if (section?.classList.contains("is-paused")) {
+      window.setTimeout(tick, 500);
+      return;
+    }
+    const step = typewriterStep(state, words, timing);
+    state = step.state;
+    el.textContent = typewriterText(state, words);
+    el.parentElement?.setAttribute("data-phase", state.phase);
+    window.setTimeout(tick, step.delay);
+  };
+  window.setTimeout(tick, timing.holdMs);
+}
+
+/** Las palabras vienen del HTML (`data-words`): así este script no carga el copy de la página. */
+function wordsOf(el: HTMLElement): string[] {
+  try {
+    const words: unknown = JSON.parse(el.dataset.words ?? "[]");
+    return Array.isArray(words) ? words.filter((w): w is string => typeof w === "string") : [];
+  } catch (error) {
+    console.error("[social-engine] data-words inválido en", el, error);
+    return [];
+  }
+}
+
+function setupTypewriters() {
+  const verb = document.querySelector<HTMLElement>(".se-type-text");
+  const demo = document.querySelector<HTMLElement>(".se-demo-text");
+  if (verb) startTypewriter(verb, wordsOf(verb), HERO_TIMING);
+  if (demo) startTypewriter(demo, wordsOf(demo), DEMO_TIMING);
+}
+
 /** La línea de degradé se dibuja a medida que se baja de la portada a los módulos. */
 function setupConnector() {
   const el = document.querySelector<HTMLElement>("[data-connector]");
   if (!el) return;
-  let frame = 0;
-  const update = () => {
-    frame = 0;
+  onScrollFrame(() => {
     const { top, height } = el.getBoundingClientRect();
     const offset = connectorOffset({ top, height, viewport: window.innerHeight, reducedMotion });
     el.style.setProperty("--offset", offset.toFixed(3));
+  });
+}
+
+/**
+ * Escenas del producto: la lista fija marca (aria-current="step") la escena que pasa por el centro de
+ * la pantalla, y cada captura aparece al entrar. Sin IntersectionObserver o con movimiento reducido,
+ * las capturas se muestran de una.
+ */
+function setupScenes() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-scene-link]")];
+  const panels = document.querySelectorAll<HTMLElement>('[id^="escena-"]');
+  const captures = document.querySelectorAll<HTMLElement>(".se-capture");
+  const showAll = () => {
+    for (const capture of captures) capture.classList.add("in");
   };
+  if (!("IntersectionObserver" in window)) return showAll();
+
+  const mark = (key: string) => {
+    for (const link of links) {
+      if (link.dataset.sceneLink === key) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const active = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) mark(entry.target.id.replace("escena-", ""));
+      }
+    },
+    { rootMargin: "-40% 0px -55% 0px" },
+  );
+  for (const panel of panels) active.observe(panel);
+
+  if (reducedMotion) return showAll();
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in");
+        reveal.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  for (const capture of captures) reveal.observe(capture);
+}
+
+/**
+ * Barra de secciones: marca la última sección que ya pasó la mitad de la pantalla. Se calcula por
+ * posición en cada cuadro de scroll, así acierta al entrar por un link a la mitad o después de un salto.
+ */
+function setupDock() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-dock-link]")];
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+  let marked = -2;
+  onScrollFrame(() => {
+    const tops = sections.map((s) => s?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY);
+    const index = Math.max(0, currentSection(tops, window.innerHeight / 2));
+    if (index === marked) return;
+    marked = index;
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  });
+}
+
+/** Encabezado: el fundido de fondo aparece cuando hay contenido pasando por debajo. */
+function setupHeader() {
+  const header = document.querySelector<HTMLElement>(".se-nav-wrap");
+  if (!header) return;
+  onScrollFrame(() => header.toggleAttribute("data-scrolled", window.scrollY > 8));
+}
+
+/** Corre `fn` una vez al empezar y una vez por cuadro mientras se scrollea o cambia el tamaño. */
+function onScrollFrame(fn: () => void) {
+  let frame = 0;
   const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(update);
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      fn();
+    });
   };
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
-  update();
+  fn();
 }
 
-/** Pestañas de módulos: flechas, Home y End, botones anterior y siguiente, y puntos de avance. */
-function setupModules() {
-  const root = document.querySelector<HTMLElement>("[data-modules]");
-  if (!root) return;
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-tab]")];
-  const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
-  const dots = [...root.querySelectorAll<HTMLElement>(".se-dot")];
-
-  const select = (index: number, focus = false) => {
-    tabs.forEach((tab, i) => {
-      const on = i === index;
-      tab.setAttribute("aria-selected", String(on));
-      tab.tabIndex = on ? 0 : -1;
-      panels[i].hidden = !on;
-      dots[i]?.toggleAttribute("data-active", on);
-    });
-    if (focus) tabs[index].focus();
-  };
-  const current = () => tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
-
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(i));
-    tab.addEventListener("keydown", (event) => {
-      const next = nextTabIndex(i, event.key, tabs.length);
-      if (next === undefined) return;
-      event.preventDefault();
-      select(next, true);
-    });
-  });
-  root.querySelector("[data-prev]")?.addEventListener("click", () => {
-    select(nextTabIndex(current(), "ArrowLeft", tabs.length) ?? 0);
-  });
-  root.querySelector("[data-next]")?.addEventListener("click", () => {
-    select(nextTabIndex(current(), "ArrowRight", tabs.length) ?? 0);
-  });
-}
-
-function showMessage(form: HTMLFormElement, state: "ok" | "error", text: string) {
-  const shown = form.querySelector<HTMLElement>(state === "ok" ? "[data-ok]" : "[data-error]");
-  const other = form.querySelector<HTMLElement>(state === "ok" ? "[data-error]" : "[data-ok]");
-  if (!shown || !other) return;
-  other.hidden = true;
-  other.textContent = "";
-  shown.textContent = text;
-  shown.hidden = false;
-}
-
-async function sendEmail(form: HTMLFormElement): Promise<WaitlistResponseBody> {
-  const data = new FormData(form);
-  try {
-    const response = await fetch(form.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: data.get("email"),
-        company: data.get("company"),
-        source: form.dataset.waitlist,
-      }),
-    });
-    return (await response.json()) as WaitlistResponseBody;
-  } catch (error) {
-    console.error("[waitlist] no se pudo enviar el email", error);
-    return { ok: false, error: "No pudimos enviar tu email. Probá de nuevo en un rato." };
-  }
-}
-
-async function submitWaitlist(form: HTMLFormElement) {
-  const box = form.querySelector<HTMLElement>(".se-form");
-  const input = form.querySelector<HTMLInputElement>('input[name="email"]');
-  const button = form.querySelector<HTMLButtonElement>("[data-submit]");
-  if (!input || !button) return;
-
-  const error = validateWaitlistEmail(input.value);
-  box?.toggleAttribute("data-invalid", Boolean(error));
-  input.setAttribute("aria-invalid", String(Boolean(error)));
-  if (error) {
-    showMessage(form, "error", error);
-    input.focus();
-    return;
-  }
-
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  const result = await sendEmail(form);
-  button.disabled = false;
-  button.removeAttribute("aria-busy");
-
-  if (result.ok) {
-    form.reset();
-    showMessage(form, "ok", "Listo, te anotamos. Te escribimos cuando abramos lugares.");
-    return;
-  }
-  const text = result.errors?.email ?? result.error ?? "No pudimos guardar tu email.";
-  box?.setAttribute("data-invalid", "");
-  showMessage(form, "error", text);
-}
-
-function setupWaitlist() {
-  for (const form of document.querySelectorAll<HTMLFormElement>("[data-waitlist]")) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      void submitWaitlist(form);
-    });
-  }
-}
-
-/** Tema actual: el que ya fijó el script del <head>. */
-function currentTheme(): Theme {
-  const value = document.documentElement.dataset.theme;
-  return isTheme(value) ? value : "dark";
-}
-
-function storedTheme(): string | null {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  root.dataset.theme = theme;
-  root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
-  for (const button of document.querySelectorAll<HTMLElement>("[data-theme-toggle]")) {
-    button.setAttribute("aria-pressed", String(theme === "dark"));
-  }
-}
-
-/** Botón de tema: alterna, recuerda la elección y, sin elección, sigue al dispositivo. */
-function setupTheme() {
-  applyTheme(currentTheme());
-  for (const button of document.querySelectorAll<HTMLElement>("[data-theme-toggle]")) {
-    button.addEventListener("click", () => {
-      const next = otherTheme(currentTheme());
-      applyTheme(next);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Modo privado o almacenamiento bloqueado: el cambio vale solo para esta visita.
-      }
-    });
-  }
-  const query = window.matchMedia("(prefers-color-scheme: light)");
-  query.addEventListener("change", (event) => {
-    if (!isTheme(storedTheme())) applyTheme(resolveTheme(null, event.matches));
-  });
-}
-
-setupTheme();
 setupReveal();
+setupHeader();
+setupDock();
 setupPause();
+setupTypewriters();
 setupConnector();
-setupModules();
-setupWaitlist();
+setupScenes();

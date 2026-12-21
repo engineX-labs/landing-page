@@ -2,8 +2,7 @@
 import MessageCircle from "@lucide/astro/icons/message-circle";
 import Send from "@lucide/astro/icons/send";
 import X from "@lucide/astro/icons/x";
-import { ASSISTANT_INTRO, ASSISTANT_LIMITS, ASSISTANT_NAME } from "../lib/assistant";
-import { WAITLIST_HREF } from "../lib/assistant-config";
+import { ASSISTANT_INTRO, ASSISTANT_LIMITS, ASSISTANT_NAME, WAITLIST_HREF } from "../lib/assistant";
 import { buildWhatsappUrl } from "../lib/contact";
 import { whatsapp } from "../lib/site";
 
@@ -100,7 +99,8 @@ const titleId = "assistant-title";
   .assistant {
     position: fixed;
     right: var(--space-4);
-    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    /* Sobre la barra de secciones cuando va abajo (ver --se-dock-space en social-engine.css). */
+    bottom: calc(var(--space-4) + var(--se-dock-space, 0px) + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     flex-direction: column;
@@ -120,7 +120,10 @@ const titleId = "assistant-title";
     display: flex;
     flex-direction: column;
     width: min(400px, calc(100vw - 2 * var(--space-4)));
-    max-height: min(560px, calc(100dvh - 140px));
+    /* Lo que suben el widget la barra de secciones y el área segura de abajo se descuenta del alto:
+       así el título y el botón de cerrar nunca quedan fuera de la pantalla. */
+    --assistant-lift: calc(var(--se-dock-space, 0px) + env(safe-area-inset-bottom));
+    max-height: min(560px, calc(100dvh - 140px - var(--assistant-lift)));
     background: var(--surface-raised);
     border: 1px solid var(--line);
     border-radius: var(--radius-xl);
@@ -148,7 +151,7 @@ const titleId = "assistant-title";
   }
   @media (max-width: 767px) {
     .assistant-panel {
-      max-height: calc(100dvh - 180px);
+      max-height: calc(100dvh - 180px - var(--assistant-lift));
     }
   }
 
@@ -324,9 +327,9 @@ const titleId = "assistant-title";
     ASSISTANT_LIMITS,
     type AssistantMessage,
     type AssistantResponseBody,
+    LINK_TOKENS,
     splitAssistantText,
   } from "../lib/assistant";
-  import { LINK_TOKENS } from "../lib/assistant-config";
 
   const root = document.querySelector<HTMLElement>("[data-assistant]");
 

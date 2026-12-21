@@ -1,8 +1,8 @@
 ---
 import CircleCheck from "@lucide/astro/icons/circle-check";
 import { buildWhatsappUrl } from "../../lib/contact";
-import { whatsapp } from "../../lib/site";
-import { trial, whatsappGreeting } from "../../lib/social-engine-content";
+import { appUrl, whatsapp } from "../../lib/site";
+import { ctaLabel, trial, whatsappGreeting } from "../../lib/social-engine-content";
 import Button from "../Button.astro";
 
 const talkUrl = buildWhatsappUrl(whatsapp.number, whatsappGreeting);
@@ -24,7 +24,8 @@ const talkUrl = buildWhatsappUrl(whatsapp.number, whatsappGreeting);
         }
       </ul>
       <div class="se-trial-actions">
-        <Button variant="secondary" href="#lista">Sumarme a la lista</Button>
+        <!-- Secundario de vidrio: el único primario es el de metal del encabezado. -->
+        <Button variant="secondary" href={appUrl} class="lq lq-pill lq-press">{ctaLabel}</Button>
         <Button variant="ghost" href={talkUrl} target="_blank" rel="noopener">
           Consultar por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span>
         </Button>

@@ -1,6 +1,7 @@
 // Datos estructurados (JSON-LD) de Social Engine y de engineX. Solo datos reales: sin dirección, redes ni reseñas.
 import {
   companyDescription,
+  networks,
   pageDescription,
   productName,
   faqs as socialEngineFaqs,
@@ -25,7 +26,7 @@ export function buildStructuredData({ site, whatsappNumber }: StructuredDataInpu
     name: "engineX",
     description: companyDescription,
     areaServed: { "@type": "Country", name: "Argentina", identifier: "AR" },
-    knowsAbout: ["Métricas de redes sociales", "Instagram", "Facebook"],
+    knowsAbout: ["Métricas de redes sociales", ...networks],
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",

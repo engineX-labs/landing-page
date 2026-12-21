@@ -8,16 +8,21 @@ import Connector from "../components/social-engine/Connector.astro";
 import HowItWorks from "../components/social-engine/HowItWorks.astro";
 import Modules from "../components/social-engine/Modules.astro";
 import Networks from "../components/social-engine/Networks.astro";
+import SectionDock from "../components/social-engine/SectionDock.astro";
 import SeFooter from "../components/social-engine/SeFooter.astro";
 import SeHero from "../components/social-engine/SeHero.astro";
 import SeNav from "../components/social-engine/SeNav.astro";
 import Trial from "../components/social-engine/Trial.astro";
 import Base from "../layouts/Base.astro";
+import { fxLiteInitScript } from "../lib/fx-lite";
 import { whatsapp } from "../lib/site";
 import { faqs, pageDescription, pageTitle, productName } from "../lib/social-engine-content";
 import { buildStructuredData } from "../lib/structured-data";
 import "../styles/social-engine.css";
+import "../styles/social-engine-hero.css";
+import "../styles/social-engine-scenes.css";
 import "../styles/social-engine-motion.css";
+import "../styles/social-engine-glass.css";
 
 const structuredData = buildStructuredData({
   site: Astro.site?.origin,
@@ -35,6 +40,8 @@ const structuredData = buildStructuredData({
   <script is:inline slot="head">
     document.documentElement.classList.add("js");
   </script>
+  <!-- En equipos modestos el vidrio pasa a sólido antes de pintar (ver src/lib/fx-lite.ts). -->
+  <script is:inline slot="head" set:html={fxLiteInitScript} />
 
   <AnnouncementBar />
   <SeNav />
@@ -50,6 +57,7 @@ const structuredData = buildStructuredData({
     <ClosingCta />
   </main>
   <SeFooter />
+  <SectionDock />
   <Assistant />
 </Base>
 
