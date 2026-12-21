@@ -1,6 +1,5 @@
 // Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y setTimeout.
 
-import { demoQuestions, heroVerbs } from "../lib/social-engine-content";
 import { connectorOffset } from "../lib/social-engine-ui";
 import {
   DEMO_TIMING,
@@ -64,11 +63,22 @@ function startTypewriter(el: HTMLElement, words: readonly string[], timing: Type
   window.setTimeout(tick, timing.holdMs);
 }
 
+/** Las palabras vienen del HTML (`data-words`): así este script no carga el copy de la página. */
+function wordsOf(el: HTMLElement): string[] {
+  try {
+    const words: unknown = JSON.parse(el.dataset.words ?? "[]");
+    return Array.isArray(words) ? words.filter((w): w is string => typeof w === "string") : [];
+  } catch (error) {
+    console.error("[social-engine] data-words inválido en", el, error);
+    return [];
+  }
+}
+
 function setupTypewriters() {
   const verb = document.querySelector<HTMLElement>(".se-type-text");
   const demo = document.querySelector<HTMLElement>(".se-demo-text");
-  if (verb) startTypewriter(verb, heroVerbs, HERO_TIMING);
-  if (demo) startTypewriter(demo, demoQuestions, DEMO_TIMING);
+  if (verb) startTypewriter(verb, wordsOf(verb), HERO_TIMING);
+  if (demo) startTypewriter(demo, wordsOf(demo), DEMO_TIMING);
 }
 
 /** La línea de degradé se dibuja a medida que se baja de la portada a los módulos. */

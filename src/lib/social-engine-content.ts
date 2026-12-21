@@ -4,8 +4,10 @@ export const productName = "Social Engine";
 
 export const pageTitle = "Social Engine · Entendé qué funciona en tus redes";
 
-export const pageDescription =
-  "Social Engine es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok y te dice qué publicaciones funcionan y qué repetir. Prueba gratuita de 7 días. Sumate a la lista de espera.";
+/** La duración de la prueba gratis: la usan la sección, las preguntas, la descripción y Fidel. */
+export const trialLength = "14 días";
+
+export const pageDescription = `Social Engine es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok, te dice qué funciona y te deja programar lo que sigue. Prueba gratuita de ${trialLength}.`;
 
 /** Qué es engineX, para el JSON-LD y /llms.txt. */
 export const companyDescription =
@@ -181,9 +183,6 @@ export const benefits = [
     text: "Ves qué funcionó, preguntás lo que no entendés y programás lo que sigue.",
   },
 ] as const;
-
-/** La duración de la prueba gratis: la usan la sección, las preguntas, la descripción y Fidel. */
-export const trialLength = "14 días";
 
 export const trial = {
   title: `Probalo ${trialLength} sin costo`,

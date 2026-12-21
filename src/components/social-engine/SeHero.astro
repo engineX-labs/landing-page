@@ -22,7 +22,9 @@ import DemoComposer from "./DemoComposer.astro";
         <span class="se-type">
           {heroVerbs.map((verb) => <span class="se-type-sizer">{verb}</span>)}
           <span class="se-type-live"
-            ><span class="se-type-text se-grad">{heroVerbs[0]}</span><span class="se-caret"
+            ><span class="se-type-text se-grad" data-words={JSON.stringify(heroVerbs)}
+              >{heroVerbs[0]}</span
+            ><span class="se-caret"
             ></span></span
           >
         </span>

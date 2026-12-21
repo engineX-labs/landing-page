@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { E2E_SITE_URL } from "../../playwright.config";
+import { ctaLabel } from "../../src/lib/social-engine-content";
 import { outlineOf } from "./helpers";
 
 test.describe("accesibilidad y SEO", () => {
@@ -44,7 +45,7 @@ test.describe("accesibilidad y SEO", () => {
     expect(sitemap).not.toContain("/social-engine");
     const llms = await (await request.get("/llms.txt")).text();
     expect(llms.startsWith("# Social Engine")).toBe(true);
-    expect(llms).toContain(`[Lista de espera](${E2E_SITE_URL}/#lista)`);
+    expect(llms).toContain(`- [${ctaLabel}](${E2E_SITE_URL}/#lista)`);
     expect(llms).not.toMatch(/a medida|Freggiaro|Reservo/i);
   });
 

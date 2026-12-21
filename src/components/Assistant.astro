@@ -2,8 +2,7 @@
 import MessageCircle from "@lucide/astro/icons/message-circle";
 import Send from "@lucide/astro/icons/send";
 import X from "@lucide/astro/icons/x";
-import { ASSISTANT_INTRO, ASSISTANT_LIMITS, ASSISTANT_NAME } from "../lib/assistant";
-import { WAITLIST_HREF } from "../lib/assistant-config";
+import { ASSISTANT_INTRO, ASSISTANT_LIMITS, ASSISTANT_NAME, WAITLIST_HREF } from "../lib/assistant";
 import { buildWhatsappUrl } from "../lib/contact";
 import { whatsapp } from "../lib/site";
 
@@ -325,9 +324,9 @@ const titleId = "assistant-title";
     ASSISTANT_LIMITS,
     type AssistantMessage,
     type AssistantResponseBody,
+    LINK_TOKENS,
     splitAssistantText,
   } from "../lib/assistant";
-  import { LINK_TOKENS } from "../lib/assistant-config";
 
   const root = document.querySelector<HTMLElement>("[data-assistant]");
 

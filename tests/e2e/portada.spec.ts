@@ -53,3 +53,24 @@ test.describe("portada", () => {
     ).toHaveCount(0);
   });
 });
+
+test("el JavaScript de la página no carga el copy: las palabras que se escriben salen del HTML", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  // Los scripts chicos Astro los deja inline: se miran los dos tipos (menos el JSON-LD).
+  const inline = await page.$$eval('script:not([src]):not([type="application/ld+json"])', (els) =>
+    els.map((el) => el.textContent ?? ""),
+  );
+  const sources = await page.$$eval("script[src]", (els) =>
+    els.map((el) => (el as HTMLScriptElement).src),
+  );
+  const external = await Promise.all(sources.map(async (src) => (await request.get(src)).text()));
+  const code = [...inline, ...external];
+  expect(code.some((js) => js.includes("data-words") || js.includes("dataset.words"))).toBe(true);
+  for (const js of code) {
+    expect(js).not.toContain("Te ahorrás");
+    expect(js).not.toContain("Conectás una red");
+  }
+});

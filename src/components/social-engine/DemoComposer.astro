@@ -6,14 +6,16 @@ import { demoCaption, demoQuestions } from "../../lib/social-engine-content";
 
 <!--
   Chat de demostración: decorativo (no es un campo ni recibe foco). El script escribe las preguntas
-  de ejemplo; sin JavaScript o con movimiento reducido queda la primera. Los lectores de pantalla
-  reciben las preguntas en la leyenda.
+  de ejemplo (las lee de data-words, así el JS no carga el copy); sin JavaScript o con movimiento
+  reducido queda la primera. Los lectores de pantalla reciben las preguntas en la leyenda.
 -->
 <div class="se-demo-wrap">
   <div class="se-demo lq" aria-hidden="true">
     <span class="se-demo-icon"><Sparkles size={18} /></span>
     <span class="se-demo-line">
-      <span class="se-demo-text">{demoQuestions[0]}</span><span class="se-caret"></span>
+      <span class="se-demo-text" data-words={JSON.stringify(demoQuestions)}
+        >{demoQuestions[0]}</span
+      ><span class="se-caret"></span>
     </span>
     <span class="se-demo-send"><ArrowUp size={18} /></span>
   </div>

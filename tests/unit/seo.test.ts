@@ -7,7 +7,7 @@ import {
   buildSitemapXml,
   sitePaths,
 } from "../../src/lib/seo";
-import { faqs } from "../../src/lib/social-engine-content";
+import { ctaLabel, faqs, trialLength } from "../../src/lib/social-engine-content";
 import { buildStructuredData, serializeJsonLd } from "../../src/lib/structured-data";
 
 const SITE = "https://enginex.com.ar";
@@ -124,6 +124,12 @@ describe("JSON-LD", () => {
     expect(entities.every((q) => q.acceptedAnswer.text.length > 0)).toBe(true);
   });
 
+  it("engineX sabe de métricas, Instagram y TikTok", () => {
+    const data = buildStructuredData({ site: SITE, whatsappNumber: "5493548545450" });
+    const org = data["@graph"].find((node) => node["@type"] === "Organization");
+    expect(org?.knowsAbout).toEqual(["Métricas de redes sociales", "Instagram", "TikTok"]);
+  });
+
   it("no deja cerrar el <script> desde los datos", () => {
     expect(serializeJsonLd({ a: "</script><script>" })).not.toContain("</script>");
   });
@@ -142,13 +148,20 @@ describe("llms.txt", () => {
     expect(txt.startsWith("# Social Engine\n")).toBe(true);
     expect(txt).toContain("## Preguntas frecuentes");
     expect(txt).toContain(`### ${faqs[0].question}`);
-    expect(txt).toContain(`[Lista de espera](${SITE}/#lista)`);
+    expect(txt).toContain(`- [${ctaLabel}](${SITE}/#lista)`);
     expect(txt).toContain("[WhatsApp +54 9 3548 54-5450](https://wa.me/5493548545450)");
     expect(txt).toContain("[WhatsApp +54 9 3571 60-9047](https://wa.me/5493571609047)");
   });
 
   it("sin dominio usa rutas relativas", () => {
-    expect(buildLlmsTxt(base)).toContain("[Lista de espera](/#lista)");
+    expect(buildLlmsTxt(base)).toContain(`- [${ctaLabel}](/#lista)`);
+  });
+
+  it("habla de Instagram y TikTok y de la prueba de 14 días, sin Facebook", () => {
+    const txt = buildLlmsTxt({ ...base, site: SITE });
+    expect(txt).toContain("TikTok");
+    expect(txt).toContain(`Prueba gratuita de ${trialLength}`);
+    expect(txt).not.toMatch(/Facebook|lista de espera/i);
   });
 
   it("no menciona servicios a medida, proyectos ni la demo", () => {

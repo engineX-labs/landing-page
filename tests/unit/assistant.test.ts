@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ASSISTANT_LIMITS, splitAssistantText, validateAssistant } from "../../src/lib/assistant";
+import { assistantFacts } from "../../src/lib/assistant-config";
 import {
   assistantBackendFromEnv,
   MemoryDailyLimiter,
@@ -12,6 +13,7 @@ import {
   handleAssistant,
   handleAssistantStatus,
 } from "../../src/lib/assistant-server";
+import { trialLength } from "../../src/lib/social-engine-content";
 
 const geminiOk = (text = "Hola, te cuento.") =>
   new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), {
@@ -311,11 +313,18 @@ describe("prompt", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain("Social Engine");
     expect(prompt).toContain("de lunes a sábados, de 10 a 18 h");
-    expect(prompt).toContain("Prueba gratuita de 7 días");
+    expect(prompt).toContain(`Prueba gratuita de ${trialLength}`);
     expect(prompt).toContain("Nunca des cifras");
     expect(prompt).toContain("[[whatsapp]]");
-    expect(prompt).toContain("Instagram y Facebook");
-    expect(prompt).toContain("Fuera del alcance inicial");
+    expect(prompt).toContain("Instagram y TikTok");
+    expect(prompt).not.toContain("Facebook");
+    expect(prompt).toMatch(/calendario/);
+    expect(prompt).toMatch(/programar/);
+    expect(prompt).toContain("Fuera del alcance");
+  });
+
+  it("la prueba de Fidel es la misma constante que la de la página", () => {
+    expect(assistantFacts.trial).toBe(trialLength);
   });
 
   it("solo habla de Social Engine: sin servicios a medida, proyectos ni otros productos", () => {

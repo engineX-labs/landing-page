@@ -1,6 +1,12 @@
 // robots.txt, sitemap.xml y llms.txt, como funciones puras para poder testearlas.
 import { supportHours } from "./assistant-config";
-import { companyDescription, faqs, pageDescription, productName } from "./social-engine-content";
+import {
+  companyDescription,
+  ctaLabel,
+  faqs,
+  pageDescription,
+  productName,
+} from "./social-engine-content";
 
 /** Páginas indexables, para el sitemap. */
 export const sitePaths = ["/"];
@@ -72,7 +78,7 @@ export function buildLlmsTxt({
     ...faqs.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),
     "## Contacto",
     "",
-    `- [Lista de espera](${site ? `${site}/#lista` : "/#lista"})`,
+    `- [${ctaLabel}](${site ? `${site}/#lista` : "/#lista"})`,
     ...whatsapp.map((w) => `- [WhatsApp ${w.display}](${w.url})`),
   ];
   return `${out.join("\n")}\n`;

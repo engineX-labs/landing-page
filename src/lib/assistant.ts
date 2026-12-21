@@ -113,3 +113,16 @@ export function splitAssistantText(text: string): AssistantPart[] {
   if (rest) parts.push({ type: "text", text: rest });
   return parts;
 }
+
+/**
+ * Frase que el widget convierte en link; el modelo nunca escribe URLs ni teléfonos. Vive acá (y no
+ * en assistant-config, que lee el copy de la página) para que el widget no cargue ese copy.
+ */
+export const LINK_TOKENS = {
+  whatsapp: { label: "WhatsApp", external: true },
+  lista: { label: "la lista de espera", external: false },
+} as const;
+export type LinkToken = keyof typeof LINK_TOKENS;
+
+/** Lista de espera de Social Engine. */
+export const WAITLIST_HREF = "/#lista";
