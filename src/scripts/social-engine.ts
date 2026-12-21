@@ -1,4 +1,4 @@
-// Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y fetch.
+// Interacciones de la landing. Sin librerías: IntersectionObserver, scroll con rAF y setTimeout.
 
 import { demoQuestions, heroVerbs } from "../lib/social-engine-content";
 import { connectorOffset } from "../lib/social-engine-ui";
@@ -10,7 +10,6 @@ import {
   typewriterStep,
   typewriterText,
 } from "../lib/typewriter";
-import { validateWaitlistEmail, type WaitlistResponseBody } from "../lib/waitlist";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -135,75 +134,6 @@ function setupScenes() {
   for (const capture of captures) reveal.observe(capture);
 }
 
-function showMessage(form: HTMLFormElement, state: "ok" | "error", text: string) {
-  const shown = form.querySelector<HTMLElement>(state === "ok" ? "[data-ok]" : "[data-error]");
-  const other = form.querySelector<HTMLElement>(state === "ok" ? "[data-error]" : "[data-ok]");
-  if (!shown || !other) return;
-  other.hidden = true;
-  other.textContent = "";
-  shown.textContent = text;
-  shown.hidden = false;
-}
-
-async function sendEmail(form: HTMLFormElement): Promise<WaitlistResponseBody> {
-  const data = new FormData(form);
-  try {
-    const response = await fetch(form.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: data.get("email"),
-        company: data.get("company"),
-        source: form.dataset.waitlist,
-      }),
-    });
-    return (await response.json()) as WaitlistResponseBody;
-  } catch (error) {
-    console.error("[waitlist] no se pudo enviar el email", error);
-    return { ok: false, error: "No pudimos enviar tu email. Probá de nuevo en un rato." };
-  }
-}
-
-async function submitWaitlist(form: HTMLFormElement) {
-  const box = form.querySelector<HTMLElement>(".se-form");
-  const input = form.querySelector<HTMLInputElement>('input[name="email"]');
-  const button = form.querySelector<HTMLButtonElement>("[data-submit]");
-  if (!input || !button) return;
-
-  const error = validateWaitlistEmail(input.value);
-  box?.toggleAttribute("data-invalid", Boolean(error));
-  input.setAttribute("aria-invalid", String(Boolean(error)));
-  if (error) {
-    showMessage(form, "error", error);
-    input.focus();
-    return;
-  }
-
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  const result = await sendEmail(form);
-  button.disabled = false;
-  button.removeAttribute("aria-busy");
-
-  if (result.ok) {
-    form.reset();
-    showMessage(form, "ok", "Listo, te anotamos. Te escribimos cuando abramos lugares.");
-    return;
-  }
-  const text = result.errors?.email ?? result.error ?? "No pudimos guardar tu email.";
-  box?.setAttribute("data-invalid", "");
-  showMessage(form, "error", text);
-}
-
-function setupWaitlist() {
-  for (const form of document.querySelectorAll<HTMLFormElement>("[data-waitlist]")) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      void submitWaitlist(form);
-    });
-  }
-}
-
 /** Barra de secciones: marca la sección que cruza la mitad de la pantalla. */
 function setupDock() {
   if (!("IntersectionObserver" in window)) return;
@@ -235,4 +165,3 @@ setupPause();
 setupTypewriters();
 setupConnector();
 setupScenes();
-setupWaitlist();

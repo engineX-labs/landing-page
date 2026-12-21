@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   benefits,
+  benefitsTitle,
+  closing,
   demoQuestions,
   faqs,
   heroLead,
@@ -12,6 +14,7 @@ import {
   pageDescription,
   scenes,
   trial,
+  trialLength,
 } from "../../src/lib/social-engine-content";
 
 describe("contenido de Social Engine", () => {
@@ -69,11 +72,28 @@ describe("contenido de Social Engine", () => {
     expect(text).not.toMatch(/LinkedIn|YouTube|MCP|ChatGPT|Claude|bandeja|automatizacion/i);
   });
 
-  it("no publica precios ni cifras de uso inventadas; la prueba es de 7 días", () => {
+  it("no publica precios ni cifras de uso inventadas", () => {
     const text = JSON.stringify({ faqs, trial, scenes });
     expect(text).not.toMatch(/US\$|USD|\$\s?\d|\d+\s?%|\d+\.\d{3}\s+(empresas|clientes)/i);
-    expect(trial.points).toContain("Prueba gratuita de 7 días");
-    expect(faqs.some((f) => f.question === "¿Hay prueba gratuita?")).toBe(true);
+  });
+
+  it("la prueba es de 14 días con todas las funciones, y sale de una sola constante", () => {
+    expect(trialLength).toBe("14 días");
+    expect(trial.title).toBe(`Probalo ${trialLength} sin costo`);
+    expect(trial.points).toContain(`Prueba gratuita de ${trialLength}`);
+    expect(trial.points).toContain("Todas las funciones incluidas");
+    const answer = faqs.find((f) => f.question === "¿Hay prueba gratuita?")?.answer;
+    expect(answer).toContain(trialLength);
+  });
+
+  it("lo que te ahorrás: tiempo, orden y proceso", () => {
+    expect(benefits.map((b) => b.key)).toEqual(["time", "order", "process"]);
+    expect(benefitsTitle).toBe("Lo que te ahorrás cada semana");
+  });
+
+  it("ya no dice que solo lee métricas: también programa y publica lo que vos decidís", () => {
+    const text = JSON.stringify({ scenes, howItWorks, benefits, faqs, trial, closing, heroLead });
+    expect(text).not.toMatch(/solo leemos|solo se leen/i);
   });
 
   it("el copy no usa tuteo", () => {

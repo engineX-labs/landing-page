@@ -1,37 +1,11 @@
-import { readdir, readFile, rm } from "node:fs/promises";
-import path from "node:path";
+import { readdir, rm } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { E2E_WAITLIST_DIR } from "../../playwright.config";
+import { E2E_APP_URL, E2E_WAITLIST_DIR } from "../../playwright.config";
+import { ctaLabel } from "../../src/lib/social-engine-content";
 
 test.describe("lista de espera", () => {
   test.beforeEach(async () => {
     await rm(E2E_WAITLIST_DIR, { recursive: true, force: true });
-  });
-
-  test("anotarse guarda el email con su origen y confirma", async ({ page }) => {
-    await page.goto("/");
-    const form = page.locator('form[data-waitlist="cierre"]');
-    await form.getByLabel("Tu email").fill("ana@tunegocio.com");
-    await form.getByRole("button", { name: "Sumarme a la lista" }).click();
-
-    await expect(form.getByRole("status")).toHaveText(/Listo, te anotamos/);
-    const files = await readdir(E2E_WAITLIST_DIR);
-    expect(files).toHaveLength(1);
-    const saved = JSON.parse(await readFile(path.join(E2E_WAITLIST_DIR, files[0]), "utf8"));
-    expect(saved).toMatchObject({ email: "ana@tunegocio.com", source: "cierre" });
-    expect(Date.parse(saved.receivedAt)).not.toBeNaN();
-  });
-
-  test("un email inválido muestra el error junto al campo y no guarda nada", async ({ page }) => {
-    await page.goto("/");
-    const form = page.locator('form[data-waitlist="cierre"]');
-    await form.getByLabel("Tu email").fill("ana@tunegocio");
-    await form.getByRole("button", { name: "Sumarme a la lista" }).click();
-
-    await expect(form.getByRole("alert")).toHaveText(/Falta el dominio del email/);
-    await expect(form.getByLabel("Tu email")).toHaveAttribute("aria-invalid", "true");
-    await expect(form.getByLabel("Tu email")).toBeFocused();
-    await expect(readdir(E2E_WAITLIST_DIR)).rejects.toThrow();
   });
 
   test("el endpoint rechaza un body inválido con 400 y el error del email", async ({ request }) => {
@@ -46,5 +20,15 @@ test.describe("lista de espera", () => {
     });
     expect(response.status()).toBe(200);
     await expect(readdir(E2E_WAITLIST_DIR)).rejects.toThrow();
+  });
+
+  test("la página ya no tiene formularios de lista de espera, y el cierre lleva a la app", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("form[data-waitlist]")).toHaveCount(0);
+    const cta = page.locator("#lista").getByRole("link", { name: ctaLabel });
+    await expect(cta).toHaveAttribute("href", E2E_APP_URL);
+    await expect(cta).toHaveClass(/\bex-btn-secondary\b/);
   });
 });

@@ -87,7 +87,7 @@ test.describe("movimiento", () => {
     await expect(page.locator(".se-type-text")).toHaveText(heroVerbs[0]);
     await expect(page.locator(".se-demo-text")).toHaveText(demoQuestions[0]);
     await expect(page.getByRole("heading", { name: /Cómo funciona/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Probalo 7 días sin costo/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Probalo 14 días sin costo/ })).toBeVisible();
     await context.close();
   });
 });

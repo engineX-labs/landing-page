@@ -146,53 +146,60 @@ export const CAPTURED_SCENES: readonly SceneKey[] = scenes
 export const howItWorks = [
   {
     title: "Conectá tus cuentas",
-    text: "Autorizás tu Instagram y tu TikTok. Solo leemos las métricas.",
+    text: "Autorizás tu Instagram y tu TikTok con la conexión oficial de cada red.",
   },
   {
-    title: "Recibí el informe",
-    text: "Cada semana: tus 3 mejores publicaciones, la peor y qué hacer.",
+    title: "Contanos de tu negocio",
+    text: "Unas preguntas cortas para que Fidel sepa a quién le hablás.",
   },
   {
-    title: "Preguntale a tus métricas",
-    text: "Consultás en el chat lo que quieras saber de tus resultados.",
+    title: "Preguntale a Fidel",
+    text: "Ves qué funcionó y le preguntás lo que no entendés.",
   },
   {
-    title: "Mejorá la semana que viene",
-    text: "Usás las 3 ideas de posteo y repetís lo que funciona.",
+    title: "Programá la semana",
+    text: "Usás las ideas de Fidel y dejás todo programado en el calendario.",
   },
 ] as const;
 
-export const benefitsTitle = "Decisiones con datos, sin planillas";
+export const benefitsTitle = "Lo que te ahorrás cada semana";
 
 export const benefits = [
   {
     key: "time",
-    title: "Ahorro de tiempo",
-    text: "No entrás a cada red a comparar números: el informe llega solo, cada semana.",
+    title: "Tiempo",
+    text: "No entrás a cada red a comparar números: Fidel te responde con tus datos y el informe te llega solo.",
   },
   {
-    key: "all",
-    title: "Todo en un solo informe",
-    text: "Instagram y TikTok juntos, con lo mejor, lo peor y qué hacer.",
+    key: "order",
+    title: "Orden",
+    text: "Instagram y TikTok en un mismo calendario: lo publicado, lo programado y las ideas.",
   },
   {
-    key: "focus",
-    title: "Foco en lo que funciona",
-    text: "Sabés qué repetir y qué cambiar, sin ser experto en métricas.",
+    key: "process",
+    title: "Proceso",
+    text: "Ves qué funcionó, preguntás lo que no entendés y programás lo que sigue.",
   },
 ] as const;
 
+/** La duración de la prueba gratis: la usan la sección, las preguntas, la descripción y Fidel. */
+export const trialLength = "14 días";
+
 export const trial = {
-  title: "Probalo 7 días sin costo",
-  text: "Cuando abramos lugares vas a poder probar Social Engine una semana completa. Todavía no definimos el precio: cuando esté, lo publicamos acá y te avisamos.",
-  points: ["Prueba gratuita de 7 días", "Precio en pesos, a definir", "Te avisamos cuando abramos"],
+  title: `Probalo ${trialLength} sin costo`,
+  text: `Entrás a la app y te anotás. Cuando abramos lugares tenés ${trialLength} con todas las funciones. Todavía no definimos el precio: cuando esté, lo publicamos acá.`,
+  points: [
+    `Prueba gratuita de ${trialLength}`,
+    "Todas las funciones incluidas",
+    "Precio en pesos, a definir",
+  ],
 } as const;
 
 export const faqs: { question: string; answer: string }[] = [
   {
     question: "¿Qué es Social Engine?",
     answer:
-      "Es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok y te dice qué publicaciones funcionan y qué repetir. Incluye un informe semanal, un chat para preguntarle a tus métricas y 3 ideas de posteo por semana.",
+      "Es la herramienta de engineX que lee las métricas de tu Instagram y tu TikTok y te dice qué funciona y qué repetir. Incluye un calendario con lo publicado y lo programado, a Fidel para preguntarle a tus métricas, ideas de posteo con el copy listo y un informe semanal.",
   },
   {
     question: "¿Con qué redes funciona?",
@@ -200,13 +207,11 @@ export const faqs: { question: string; answer: string }[] = [
   },
   {
     question: "¿Cuándo abre?",
-    answer:
-      "Estamos en desarrollo, en beta privada. Si te sumás a la lista de espera, te escribimos apenas haya lugar.",
+    answer: `Estamos en beta privada. Tocá «${ctaLabel}», anotate desde la app y te escribimos apenas haya lugar.`,
   },
   {
     question: "¿Hay prueba gratuita?",
-    answer:
-      "Sí, de 7 días. Cuando abramos lugares te avisamos por la lista de espera cómo acceder.",
+    answer: `Sí, de ${trialLength} y con todas las funciones. Cuando abramos lugares te avisamos por email cómo empezar.`,
   },
   {
     question: "¿Cuánto cuesta?",
@@ -216,12 +221,12 @@ export const faqs: { question: string; answer: string }[] = [
   {
     question: "¿Publica por mí?",
     answer:
-      "No. Social Engine no programa ni publica posteos: te dice qué funciona y te propone ideas. Vos decidís qué subir.",
+      "Solo lo que vos programás o publicás desde el calendario. Fidel propone ideas y copys, pero no publica nada por su cuenta.",
   },
   {
     question: "¿Es seguro conectar mi Instagram?",
     answer:
-      "La conexión usa la autorización oficial de la red y solo se leen métricas. No publicamos ni respondemos mensajes en tu nombre.",
+      "La conexión usa la autorización oficial de cada red. Solo se publica lo que vos programás o publicás desde la app, y no respondemos mensajes en tu nombre.",
   },
   {
     question: "¿Sirve para agencias?",
@@ -231,6 +236,6 @@ export const faqs: { question: string; answer: string }[] = [
 ];
 
 export const closing = {
-  title: "Sé de los primeros en usar Social Engine",
-  text: "Sumate a la lista de espera y te avisamos cuando abramos lugares.",
+  title: "Probá Social Engine",
+  text: "Entrás a la app, te anotás y te avisamos cuando abramos lugares.",
 } as const;

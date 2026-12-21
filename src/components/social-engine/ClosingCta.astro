@@ -1,6 +1,9 @@
 ---
-import { closing } from "../../lib/social-engine-content";
-import WaitlistForm from "./WaitlistForm.astro";
+// Cierre: lleva a la app, donde está la lista de espera. Conserva id="lista": lo usan Fidel
+// ([[lista]]) y /llms.txt.
+import { appUrl } from "../../lib/site";
+import { closing, ctaLabel } from "../../lib/social-engine-content";
+import Button from "../Button.astro";
 ---
 
 <section id="lista" class="se-section" aria-labelledby="cierre-title">
@@ -9,7 +12,9 @@ import WaitlistForm from "./WaitlistForm.astro";
       <div class="se-closing">
         <h2 id="cierre-title" class="se-h2">{closing.title}</h2>
         <p class="se-lead">{closing.text}</p>
-        <WaitlistForm source="cierre" />
+        <Button variant="secondary" size="lg" href={appUrl} class="lq lq-pill lq-press se-closing-cta">
+          {ctaLabel}
+        </Button>
       </div>
     </div>
   </div>
@@ -23,5 +28,8 @@ import WaitlistForm from "./WaitlistForm.astro";
     gap: var(--space-4);
     padding: clamp(32px, 6vw, 72px) var(--space-4);
     background: var(--surface-raised);
+  }
+  .se-closing :global(.se-closing-cta) {
+    margin-top: var(--space-2);
   }
 </style>
